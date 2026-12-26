@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model account {
+  account_id         BigInt               @id @default(autoincrement())
+  account_name       String               @db.VarChar(150)
+  initial_balance    Decimal              @default(0) @db.Decimal(15, 2)
+  is_archived        Boolean              @default(false)
+  group_id           BigInt
+  currency_id        String               @db.Char(3)
+  currency           currency             @relation(fields: [currency_id], references: [currency_id], onUpdate: NoAction, map: "fk_account_currency")
+  group_system       group_system         @relation(fields: [group_id], references: [group_id], onUpdate: NoAction, map: "fk_account_group")
+  goal_contribution  goal_contribution[]
+  transaction_system transaction_system[]
+
+  @@index([group_id], map: "idx_account_group")
+}
+
+model category {
+  category_id        Int                  @id @default(autoincrement()) @db.SmallInt
+  category_name      String               @db.VarChar(30)
+  is_system          Boolean              @default(true)
+  group_id           BigInt?
+  group_system       group_system?        @relation(fields: [group_id], references: [group_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_category_group")
+  transaction_system transaction_system[]
+
+  @@index([group_id], map: "idx_category_group")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model currency {
+  currency_id        String               @id @db.Char(3)
+  currency_name      String               @db.VarChar(100)
+  central_bank_link  String?
+  account            account[]
+  goal               goal[]
+  goal_contribution  goal_contribution[]
+  group_system       group_system[]
+  transaction_system transaction_system[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model goal {
+  goal_id                BigInt              @id @default(autoincrement())
+  goal_name              String              @db.VarChar(50)
+  goal_comment           String?
+  date_of_start          DateTime            @default(dbgenerated("CURRENT_DATE")) @db.Date
+  planned_date_of_finish DateTime?           @db.Date
+  actual_date_of_finish  DateTime?           @db.Date
+  amount                 Decimal             @db.Decimal(15, 2)
+  planned_payment_amount Decimal?            @db.Decimal(15, 2)
+  payment_period         String?             @db.VarChar(50)
+  group_id               BigInt
+  currency_id            String              @db.Char(3)
+  created_by             BigInt
+  currency               currency            @relation(fields: [currency_id], references: [currency_id], onUpdate: NoAction, map: "fk_goal_currency")
+  group_system           group_system        @relation(fields: [group_id], references: [group_id], onUpdate: NoAction, map: "fk_goal_group")
+  user_system            user_system         @relation(fields: [created_by], references: [user_id], onUpdate: NoAction, map: "fk_goal_user")
+  goal_contribution      goal_contribution[]
+
+  @@index([group_id], map: "idx_goal_group")
+  @@index([created_by], map: "idx_goal_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model goal_contribution {
+  goal_contribution_id BigInt              @id @default(autoincrement())
+  amount               Decimal             @db.Decimal(15, 2)
+  time_of_contribution DateTime            @default(now()) @db.Timestamp(6)
+  goal_id              BigInt
+  group_member_id      BigInt
+  currency_id          String              @db.Char(3)
+  transaction_id       BigInt?             @unique
+  account_id           BigInt
+  account              account             @relation(fields: [account_id], references: [account_id], onUpdate: NoAction, map: "fk_contribution_account")
+  currency             currency            @relation(fields: [currency_id], references: [currency_id], onUpdate: NoAction, map: "fk_contribution_currency")
+  goal                 goal                @relation(fields: [goal_id], references: [goal_id], onUpdate: NoAction, map: "fk_contribution_goal")
+  group_member         group_member        @relation(fields: [group_member_id], references: [group_member_id], onUpdate: NoAction, map: "fk_contribution_member")
+  transaction_system   transaction_system? @relation(fields: [transaction_id], references: [transaction_id], onUpdate: NoAction, map: "fk_contribution_transaction")
+
+  @@index([account_id], map: "idx_contribution_account")
+  @@index([goal_id], map: "idx_contribution_goal")
+  @@index([group_member_id], map: "idx_contribution_member")
+}
+
+model group_member {
+  group_member_id    BigInt              @id @default(autoincrement())
+  date_of_joining    DateTime            @default(dbgenerated("CURRENT_DATE")) @db.Date
+  group_id           BigInt
+  user_id            BigInt
+  role_permission_id BigInt
+  is_owner           Boolean             @default(false)
+  goal_contribution  goal_contribution[]
+  group_system       group_system        @relation(fields: [group_id], references: [group_id], onUpdate: NoAction, map: "fk_group_member_group")
+  role_permission    role_permission     @relation(fields: [role_permission_id], references: [role_permission_id], onUpdate: NoAction, map: "fk_group_member_role_permission")
+  user_system        user_system         @relation(fields: [user_id], references: [user_id], onUpdate: NoAction, map: "fk_group_member_user")
+
+  @@unique([group_id, user_id], map: "uq_group_user")
+  @@index([role_permission_id], map: "idx_group_member_role_permission")
+  @@index([user_id], map: "idx_group_member_user")
+}
+
+model group_system {
+  group_id         BigInt         @id @default(autoincrement())
+  group_name       String         @db.VarChar(50)
+  description      String?
+  date_of_creation DateTime       @default(dbgenerated("CURRENT_DATE")) @db.Date
+  currency_id      String         @db.Char(3)
+  account          account[]
+  category         category[]
+  goal             goal[]
+  group_member     group_member[]
+  currency         currency       @relation(fields: [currency_id], references: [currency_id], onUpdate: NoAction, map: "fk_group_currency")
+  type             type[]
+
+  @@index([currency_id], map: "idx_group_currency")
+}
+
+model permission_system {
+  permission_id   Int               @id @default(autoincrement()) @db.SmallInt
+  code            String            @unique @db.VarChar(50)
+  description     String?
+  role_permission role_permission[]
+}
+
+model role_permission {
+  role_permission_id BigInt            @id @default(autoincrement())
+  role_id            Int               @db.SmallInt
+  permission_id      Int               @db.SmallInt
+  group_member       group_member[]
+  permission_system  permission_system @relation(fields: [permission_id], references: [permission_id], onUpdate: NoAction, map: "fk_role_permission_permission")
+  role_system        role_system       @relation(fields: [role_id], references: [role_id], onUpdate: NoAction, map: "fk_role_permission_role")
+
+  @@unique([role_id, permission_id], map: "uq_role_permission")
+}
+
+model role_system {
+  role_id         Int               @id @default(autoincrement()) @db.SmallInt
+  role_name       String            @db.VarChar(50)
+  role_permission role_permission[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model transaction_system {
+  transaction_id      BigInt             @id @default(autoincrement())
+  amount              Decimal            @db.Decimal(15, 2)
+  transaction_comment String?
+  transaction_date    DateTime           @default(dbgenerated("CURRENT_DATE")) @db.Date
+  time_of_creation    DateTime           @default(now()) @db.Timestamp(6)
+  account_id          BigInt
+  created_by          BigInt
+  category_id         Int                @db.SmallInt
+  type_id             Int                @db.SmallInt
+  currency_id         String             @db.Char(3)
+  goal_contribution   goal_contribution?
+  account             account            @relation(fields: [account_id], references: [account_id], onUpdate: NoAction, map: "fk_transaction_account")
+  category            category           @relation(fields: [category_id], references: [category_id], onUpdate: NoAction, map: "fk_transaction_category")
+  currency            currency           @relation(fields: [currency_id], references: [currency_id], onUpdate: NoAction, map: "fk_transaction_currency")
+  type                type               @relation(fields: [type_id], references: [type_id], onUpdate: NoAction, map: "fk_transaction_type")
+  user_system         user_system        @relation(fields: [created_by], references: [user_id], onUpdate: NoAction, map: "fk_transaction_user")
+
+  @@index([account_id], map: "idx_transaction_account")
+  @@index([category_id], map: "idx_transaction_category")
+  @@index([type_id], map: "idx_transaction_type")
+  @@index([created_by], map: "idx_transaction_user")
+}
+
+model type {
+  type_id            Int                  @id @default(autoincrement()) @db.SmallInt
+  type_name          String               @db.VarChar(30)
+  is_system          Boolean              @default(true)
+  group_id           BigInt?
+  transaction_system transaction_system[]
+  group_system       group_system?        @relation(fields: [group_id], references: [group_id], onDelete: Restrict, onUpdate: NoAction, map: "fk_type_group")
+
+  @@index([group_id], map: "idx_type_group")
+}
+
+model user_system {
+  user_id            BigInt               @id @default(autoincrement())
+  login              String               @unique @db.VarChar(50)
+  email              String               @unique @db.VarChar(255)
+  user_name          String               @db.VarChar(50)
+  date_of_creation   DateTime             @default(dbgenerated("CURRENT_DATE")) @db.Date
+  is_active          Boolean              @default(true)
+  user_password      String               @db.VarChar(100)
+  goal               goal[]
+  group_member       group_member[]
+  transaction_system transaction_system[]
+}
