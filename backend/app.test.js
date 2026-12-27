@@ -19,10 +19,13 @@ const mockPrisma = {
   },
   group_member: {
     findFirst: jest.fn(),
+    findUnique: jest.fn(),
     create: jest.fn(),
+    delete: jest.fn(),
   },
   account: {
     findFirst: jest.fn(),
+    findUnique: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
     count: jest.fn(),
@@ -32,9 +35,21 @@ const mockPrisma = {
   },
   transaction_system: {
     findFirst: jest.fn(),
+    findMany: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+  },
+  goal: {
+    findFirst: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+  },
+  goal_contribution: {
+    findMany: jest.fn(),
+    create: jest.fn(),
+    deleteMany: jest.fn(),
   },
 };
 
@@ -164,5 +179,118 @@ describe("Бэкенд FamilyBudget — API и юнит-тесты", () => {
     const data = { id: 42n, amount: 500 };
     const result = serialize(data);
     expect(result).toEqual({ id: 42, amount: 500 });
+  });
+
+  test("POST /api/transactions — успешное добавление операции расхода (201)", async () => {
+    mockPrisma.category.findFirst.mockResolvedValue({
+      category_id: 1,
+      category_name: "Продукты",
+      is_system: true,
+    });
+    mockPrisma.account.findFirst.mockResolvedValue({
+      account_id: 5n,
+      account_name: "Основная карта",
+      initial_balance: 5000,
+      is_archived: false,
+      currency_id: "RUB",
+    });
+    mockPrisma.transaction_system.create.mockResolvedValue({
+      transaction_id: 15n,
+      type_id: 2,
+      amount: 2500,
+      category_id: 1,
+      account_id: 5n,
+      transaction_date: "2026-12-27",
+    });
+
+    const res = await request(app)
+      .post("/api/transactions")
+      .set("Authorization", `Bearer ${validToken}`)
+      .send({
+        type_id: 2,
+        amount: 2500,
+        category_id: 1,
+        account_id: 5,
+        transaction_date: "2026-12-27",
+      });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.amount).toBe(2500);
+  });
+
+  test("DELETE /api/transactions/:id — успешное удаление транзакции (200)", async () => {
+    mockPrisma.transaction_system.findFirst.mockResolvedValue({
+      transaction_id: 10n,
+      type_id: 1,
+      amount: 50000,
+      account_id: 5n,
+    });
+    mockPrisma.transaction_system.delete.mockResolvedValue({
+      transaction_id: 10n,
+    });
+
+    const res = await request(app)
+      .delete("/api/transactions/10")
+      .set("Authorization", `Bearer ${validToken}`);
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  test("PATCH /api/accounts/:id/archive — запрет архивации последнего активного счёта (400)", async () => {
+    mockPrisma.account.findFirst.mockResolvedValue({
+      account_id: 5n,
+      group_id: 10n,
+      is_archived: false,
+    });
+    mockPrisma.account.count.mockResolvedValue(1);
+
+    const res = await request(app)
+      .patch("/api/accounts/5/archive")
+      .set("Authorization", `Bearer ${validToken}`)
+      .send({ is_archived: true });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.message).toBe("Нельзя архивировать единственный активный счёт");
+  });
+
+  test("POST /api/goals/:id/contribute — запрет пополнения цели сверх остатка до нужной суммы (400)", async () => {
+    mockPrisma.group_member.findFirst.mockResolvedValue({
+      group_member_id: 1n,
+      group_id: 10n,
+      user_id: 1n,
+    });
+    mockPrisma.goal.findFirst.mockResolvedValue({
+      goal_id: 3n,
+      amount: 10000,
+      goal_contribution: [{ amount: 8000 }],
+    });
+    mockPrisma.account.findFirst.mockResolvedValue({
+      account_id: 5n,
+      account_name: "Карта",
+      currency_id: "RUB",
+    });
+
+    const res = await request(app)
+      .post("/api/goals/3/contribute")
+      .set("Authorization", `Bearer ${validToken}`)
+      .send({ account_id: 5, amount: 5000 });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.message).toContain("Сумма больше остатка");
+  });
+
+  test("POST /api/groups/members — запрет добавления участника не владельцем семьи (403)", async () => {
+    mockPrisma.group_member.findFirst.mockResolvedValue({
+      group_member_id: 2n,
+      is_owner: false,
+    });
+
+    const res = await request(app)
+      .post("/api/groups/members")
+      .set("Authorization", `Bearer ${validToken}`)
+      .send({ user_name: "Новый Член", email: "new@family.ru" });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.body.message).toContain("только владелец семьи");
   });
 });
