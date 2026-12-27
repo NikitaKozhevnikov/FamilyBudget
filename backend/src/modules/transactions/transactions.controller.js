@@ -1,15 +1,14 @@
 import { prisma } from '../../common/utils/prisma.js'
-import { serialize } from '../../common/utils/helpers.js'
+import { serialize, isIncomeCategory, getAccountBalance } from '../../common/utils/helpers.js'
 
-// общая проверка данных перед созданием или редактированием
 async function validateTransaction(groupId, data, currentTx = null) {
   const typeId = Number(data.type_id)
-  const amount = Number(data.amount)
+  const amount = Math.round(Number(data.amount) * 100) / 100
   const categoryId = Number(data.category_id)
   const accountId = BigInt(data.account_id)
   const dateStr = String(data.transaction_date || '').trim()
 
-  if (!typeId) {
+  if (typeId !== 1 && typeId !== 2) {
     return { error: 'Выберите тип операции' }
   }
   if (Number.isNaN(amount) || amount <= 0) {
@@ -26,6 +25,14 @@ async function validateTransaction(groupId, data, currentTx = null) {
     return { error: 'Выберите категорию' }
   }
 
+  let expectedType = 2
+  if (isIncomeCategory(category.category_name)) {
+    expectedType = 1
+  }
+  if (category.is_system && expectedType !== typeId) {
+    return { error: 'Эта категория не подходит для выбранного типа операции' }
+  }
+
   const account = await prisma.account.findFirst({
     where: { account_id: accountId, group_id: groupId }
   })
@@ -38,6 +45,27 @@ async function validateTransaction(groupId, data, currentTx = null) {
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
     return { error: 'Укажите корректную дату' }
+  }
+
+  // если при редактировании перенесли операцию на другой счёт - проверка, не уйдёт ли в минус старый счёт
+  if (currentTx && currentTx.account_id !== accountId) {
+    const oldAccountBalance = await getAccountBalance(prisma, currentTx.account_id, currentTx.transaction_id)
+    if (oldAccountBalance < 0) {
+      return { error: 'Нельзя перенести доход с прошлого счёта: на нём не хватит средств' }
+    }
+  }
+
+  // проверка баланса выбранного счёта
+  const ignoreId = currentTx ? currentTx.transaction_id : null
+  const available = await getAccountBalance(prisma, accountId, ignoreId)
+
+  let nextBalance = available - amount
+  if (typeId === 1) {
+    nextBalance = available + amount
+  }
+
+  if (Math.round(nextBalance * 100) / 100 < 0) {
+    return { error: `Недостаточно средств на счёте «${account.account_name}» (доступно ${available} ₽)` }
   }
 
   return {
@@ -53,7 +81,6 @@ async function validateTransaction(groupId, data, currentTx = null) {
   }
 }
 
-// добавление операции
 export async function createTransaction(req, res) {
   try {
     const groupId = BigInt(req.user.group_id)
@@ -78,7 +105,6 @@ export async function createTransaction(req, res) {
   }
 }
 
-// редактирование операции
 export async function updateTransaction(req, res) {
   try {
     const groupId = BigInt(req.user.group_id)
@@ -108,7 +134,6 @@ export async function updateTransaction(req, res) {
   }
 }
 
-// удаление операции
 export async function deleteTransaction(req, res) {
   try {
     const groupId = BigInt(req.user.group_id)
@@ -119,6 +144,16 @@ export async function deleteTransaction(req, res) {
     })
     if (!existing) {
       return res.status(404).json({ message: 'Операция не найдена' })
+    }
+
+    // Если удаляем доход — проверяем, не станет ли баланс счёта отрицательным
+    if (existing.type_id === 1) {
+      const balanceWithoutTx = await getAccountBalance(prisma, existing.account_id, existing.transaction_id)
+      if (balanceWithoutTx < 0) {
+        return res.status(400).json({
+          message: 'Нельзя удалить этот доход: часть этих денег уже потрачена или переведена в цели'
+        })
+      }
     }
 
     await prisma.transaction_system.delete({

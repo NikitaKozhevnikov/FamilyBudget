@@ -89,11 +89,33 @@ export async function getBudgetData(req, res) {
     }
 
     // цвета категорий
-    const categories = rawCategories.map((cat, index) => ({
-      ...cat,
-      color: COLORS[index % COLORS.length]
-    }))
+    const categories = []
+    for (let i = 0; i < rawCategories.length; i++) {
+      const cat = rawCategories[i]
+      let typeId = 2 // по умолчанию категория расход
 
+      if (
+        cat.category_name === 'Зарплата' ||
+        cat.category_name === 'Пенсия' ||
+        cat.category_name === 'Стипендия' ||
+        cat.category_name === 'Пособия и выплаты' ||
+        cat.category_name === 'Фриланс' ||
+        cat.category_name === 'Кэшбэк' ||
+        cat.category_name === 'Подарки' ||
+        cat.category_name === 'Проценты по вкладам'
+      ) {
+        typeId = 1 // доход
+      }
+
+      categories.push({
+        category_id: cat.category_id,
+        category_name: cat.category_name,
+        is_system: cat.is_system,
+        group_id: cat.group_id,
+        type_id: typeId,
+        color: COLORS[i % COLORS.length]
+      })
+    }
     // сбор транзакций с названиями категорий, счетов и именами авторов
     const transactions = rawTransactions.map((tx) => {
       const cat = categories.find((c) => c.category_id === tx.category_id)

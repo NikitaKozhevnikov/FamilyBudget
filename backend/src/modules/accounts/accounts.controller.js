@@ -63,6 +63,28 @@ export async function updateAccount(req, res) {
       return res.status(404).json({ message: 'Счёт не найден' })
     }
 
+    // Считаем, каким станет итоговый баланс счёта с новым начальным остатком
+    const txs = await prisma.transaction_system.findMany({ where: { account_id: accountId } })
+    const contribs = await prisma.goal_contribution.findMany({ where: { account_id: accountId } })
+
+    let futureBalance = initial
+    for (const tx of txs) {
+      if (tx.type_id === 1) {
+        futureBalance += Number(tx.amount)
+      } else {
+        futureBalance -= Number(tx.amount)
+      }
+    }
+    for (const c of contribs) {
+      futureBalance -= Number(c.amount)
+    }
+
+    if (futureBalance < 0) {
+      return res.status(400).json({
+        message: 'Нельзя уменьшить начальный остаток: итоговый баланс счёта станет отрицательным'
+      })
+    }
+
     const updated = await prisma.account.update({
       where: { account_id: accountId },
       data: {
