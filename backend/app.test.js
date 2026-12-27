@@ -202,7 +202,12 @@ describe("Бэкенд FamilyBudget — API и юнит-тесты", () => {
       account_id: 5n,
       transaction_date: "2026-12-27",
     });
-
+    mockPrisma.account.findUnique.mockResolvedValue({
+      account_id: 5n,
+      initial_balance: 10000,
+    });
+    mockPrisma.transaction_system.findMany.mockResolvedValue([]);
+    mockPrisma.goal_contribution.findMany.mockResolvedValue([]);
     const res = await request(app)
       .post("/api/transactions")
       .set("Authorization", `Bearer ${validToken}`)
@@ -213,7 +218,6 @@ describe("Бэкенд FamilyBudget — API и юнит-тесты", () => {
         account_id: 5,
         transaction_date: "2026-12-27",
       });
-
     expect(res.statusCode).toBe(201);
     expect(res.body.amount).toBe(2500);
   });
