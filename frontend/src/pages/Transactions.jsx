@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useBudget } from '../context/BudgetContext'
 import { addTransaction, deleteTransaction, updateTransaction } from '../api/db'
+import { useLocale } from '../context/LocaleContext'
 import { formatDate, formatMoney, formatSigned, todayISO } from '../utils/helpers'
 import Icon from '../components/Icon'
 import Modal from '../components/Modal'
@@ -10,6 +11,7 @@ import catSmall from '../assets/cat-small.png'
 
 export default function Transactions() {
   const { data, reload, notify } = useBudget()
+  const { t } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('all')
@@ -66,77 +68,77 @@ export default function Transactions() {
 
   function handleDelete(item) {
     const ok = window.confirm(
-      `Удалить операцию «${item.category_name}» на ${formatMoney(item.amount)}?`
+      t('tx.delete_confirm', { name: item.category_name, amount: formatMoney(item.amount) })
     )
     if (!ok) {
       return
     }
     deleteTransaction(item.transaction_id)
     reload()
-    notify('Операция удалена')
+    notify(t('tx.deleted'))
   }
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Операции</h1>
-          <p>Все доходы и расходы семьи. Записи можно искать, редактировать и удалять.</p>
+          <h1>{t('tx.title')}</h1>
+          <p>{t('tx.subtitle')}</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setModal({ mode: 'add' })}>
           <Icon name="plus" size={18} />
-          Добавить операцию
+          {t('tx.add')}
         </button>
       </div>
 
       <div className="card filters-card">
         <div className="filters-grid">
           <div className="field">
-            <label htmlFor="tx-search">Поиск</label>
+            <label htmlFor="tx-search">{t('tx.search')}</label>
             <input
               id="tx-search"
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Категория, счёт, комментарий или автор"
+              placeholder={t('tx.search_ph')}
             />
           </div>
           <div className="field">
-            <label htmlFor="tx-type-filter">Тип</label>
+            <label htmlFor="tx-type-filter">{t('tx.type')}</label>
             <select
               id="tx-type-filter"
               value={typeFilter}
               onChange={(event) => setTypeFilter(event.target.value)}
             >
-              <option value="all">Все типы</option>
-              <option value="1">Доходы</option>
-              <option value="2">Расходы</option>
+              <option value="all">{t('tx.all_types')}</option>
+              <option value="1">{t('common.incomes')}</option>
+              <option value="2">{t('common.expenses')}</option>
             </select>
           </div>
           <div className="field">
-            <label htmlFor="tx-account-filter">Счёт</label>
+            <label htmlFor="tx-account-filter">{t('tx.account')}</label>
             <select
               id="tx-account-filter"
               value={accountFilter}
               onChange={(event) => setAccountFilter(event.target.value)}
             >
-              <option value="all">Все счета</option>
+              <option value="all">{t('tx.all_accounts')}</option>
               {data.accounts.map((account) => (
                 <option key={account.account_id} value={account.account_id}>
                   {account.account_name}
-                  {account.is_archived ? ' (архив)' : ''}
+                  {account.is_archived ? t('common.archived_parens') : ''}
                 </option>
               ))}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="tx-category-filter">Категория</label>
+            <label htmlFor="tx-category-filter">{t('tx.category')}</label>
             <select
               id="tx-category-filter"
               value={categoryFilter}
               onChange={(event) => setCategoryFilter(event.target.value)}
             >
-              <option value="all">Все категории</option>
+              <option value="all">{t('tx.all_categories')}</option>
               {data.categories.map((category) => (
                 <option key={category.category_id} value={category.category_id}>
                   {category.category_name}
@@ -150,33 +152,31 @@ export default function Transactions() {
             onClick={resetFilters}
             disabled={!hasFilters}
           >
-            Сбросить
+            {t('common.reset')}
           </button>
         </div>
       </div>
 
       <div className="list-summary">
         <span>
-          Найдено операций: <b>{list.length}</b>
+          {t('tx.found_label')}: <b>{list.length}</b>
         </span>
         <span>
-          Доходы: <b>{formatMoney(listIncome)}</b>
+          {t('common.income')}: <b>{formatMoney(listIncome)}</b>
         </span>
         <span>
-          Расходы: <b>{formatMoney(listExpense)}</b>
+          {t('common.expense')}: <b>{formatMoney(listExpense)}</b>
         </span>
       </div>
 
       <section className="card table-card">
-        <p className="table-hint">Проведите по таблице в сторону, чтобы увидеть все столбцы.</p>
+        <p className="table-hint">{t('tx.hint')}</p>
         {list.length === 0 ? (
           <div className="empty">
             <img src={catSmall} alt="" />
-            <h3>{data.transactions.length === 0 ? 'Операций пока нет' : 'Ничего не найдено'}</h3>
+            <h3>{data.transactions.length === 0 ? t('tx.empty_title') : t('tx.no_results')}</h3>
             <p>
-              {data.transactions.length === 0
-                ? 'Нажмите «Добавить операцию», чтобы записать первый доход или расход.'
-                : 'Попробуйте изменить запрос или сбросить фильтры.'}
+              {data.transactions.length === 0 ? t('tx.empty_text') : t('tx.no_results_text')}
             </p>
           </div>
         ) : (
@@ -184,12 +184,12 @@ export default function Transactions() {
             <table className="data-table transactions-table">
               <thead>
                 <tr>
-                  <th>Дата</th>
-                  <th>Категория</th>
-                  <th>Счёт</th>
-                  <th>Комментарий</th>
-                  <th>Кто добавил</th>
-                  <th className="right">Сумма</th>
+                  <th>{t('tx.col_date')}</th>
+                  <th>{t('tx.col_category')}</th>
+                  <th>{t('tx.col_account')}</th>
+                  <th>{t('tx.col_comment')}</th>
+                  <th>{t('tx.col_author')}</th>
+                  <th className="right">{t('tx.col_amount')}</th>
                   <th />
                 </tr>
               </thead>
@@ -202,7 +202,7 @@ export default function Transactions() {
                         <i className="dot" style={{ background: item.category_color }} />
                         {item.category_name}
                         <span className={`type-badge ${item.type_id === 1 ? 'income' : 'expense'}`}>
-                          {item.type_id === 1 ? 'Доход' : 'Расход'}
+                          {item.type_id === 1 ? t('common.income') : t('common.expense')}
                         </span>
                       </span>
                     </td>
@@ -218,8 +218,8 @@ export default function Transactions() {
                           type="button"
                           className="icon-btn"
                           onClick={() => setModal({ mode: 'edit', item })}
-                          title="Изменить"
-                          aria-label="Изменить"
+                          title={t('tx.edit_aria')}
+                          aria-label={t('tx.edit_aria')}
                         >
                           <Icon name="edit" size={16} />
                         </button>
@@ -227,8 +227,8 @@ export default function Transactions() {
                           type="button"
                           className="icon-btn danger"
                           onClick={() => handleDelete(item)}
-                          title="Удалить"
-                          aria-label="Удалить"
+                          title={t('tx.delete_aria')}
+                          aria-label={t('tx.delete_aria')}
                         >
                           <Icon name="trash" size={16} />
                         </button>
@@ -250,6 +250,7 @@ export default function Transactions() {
 function TransactionModal({ modal, data, onClose }) {
   const { session } = useAuth()
   const { reload, notify } = useBudget()
+  const { t } = useLocale()
   const editing = modal.mode === 'edit' ? modal.item : null
 
   const [typeId, setTypeId] = useState(editing ? editing.type_id : 2)
@@ -300,7 +301,7 @@ function TransactionModal({ modal, data, onClose }) {
         addTransaction(data.group.group_id, session.user.user_id, payload)
       }
       reload()
-      notify(editing ? 'Операция изменена' : 'Операция добавлена')
+      notify(editing ? t('tx.updated') : t('tx.added'))
       onClose()
     } catch (err) {
       setError(err.message)
@@ -308,31 +309,31 @@ function TransactionModal({ modal, data, onClose }) {
   }
 
   return (
-    <Modal title={editing ? 'Редактировать операцию' : 'Новая операция'} onClose={onClose}>
+    <Modal title={editing ? t('tx.modal_edit') : t('tx.modal_new')} onClose={onClose}>
       <form className="form" onSubmit={handleSubmit}>
         <div className="field">
-          <span className="field-label">Тип операции</span>
+          <span className="field-label">{t('tx.op_type')}</span>
           <div className="type-toggle">
             <button
               type="button"
               className={typeId === 2 ? 'active expense' : ''}
               onClick={() => changeType(2)}
             >
-              Расход
+              {t('common.expense')}
             </button>
             <button
               type="button"
               className={typeId === 1 ? 'active income' : ''}
               onClick={() => changeType(1)}
             >
-              Доход
+              {t('common.income')}
             </button>
           </div>
         </div>
 
         <div className="form-row">
           <div className="field">
-            <label htmlFor="tx-amount">Сумма, ₽</label>
+            <label htmlFor="tx-amount">{t('tx.amount_label')}</label>
             <input
               id="tx-amount"
               type="number"
@@ -345,7 +346,7 @@ function TransactionModal({ modal, data, onClose }) {
             />
           </div>
           <div className="field">
-            <label htmlFor="tx-date">Дата</label>
+            <label htmlFor="tx-date">{t('tx.date_label')}</label>
             <input
               id="tx-date"
               type="date"
@@ -357,13 +358,13 @@ function TransactionModal({ modal, data, onClose }) {
         </div>
 
         <div className="field">
-          <label htmlFor="tx-category">Категория</label>
+          <label htmlFor="tx-category">{t('tx.category_label')}</label>
           <select
             id="tx-category"
             value={categoryId}
             onChange={(event) => setCategoryId(event.target.value)}
           >
-            <option value="">Выберите категорию</option>
+            <option value="">{t('tx.choose_category')}</option>
             {categories.map((category) => (
               <option key={category.category_id} value={category.category_id}>
                 {category.category_name}
@@ -373,38 +374,40 @@ function TransactionModal({ modal, data, onClose }) {
         </div>
 
         <div className="field">
-          <label htmlFor="tx-account">Счёт</label>
+          <label htmlFor="tx-account">{t('tx.account_label')}</label>
           <select
             id="tx-account"
             value={accountId}
             onChange={(event) => setAccountId(event.target.value)}
           >
-            <option value="">Выберите счёт</option>
+            <option value="">{t('tx.choose_account')}</option>
             {accounts.map((account) => (
               <option key={account.account_id} value={account.account_id}>
                 {account.account_name}
-                {account.is_archived ? ' (архив)' : ` — ${formatMoney(account.balance)}`}
+                {account.is_archived
+                  ? t('common.archived_parens')
+                  : ` — ${formatMoney(account.balance)}`}
               </option>
             ))}
           </select>
           {selectedAccount && (
             <small className="field-hint">
               {selectedAccount.is_archived
-                ? 'Счёт в архиве, его можно оставить только у этой операции.'
-                : `Сейчас на счёте: ${formatMoney(selectedAccount.balance)}`}
+                ? t('tx.archived_hint')
+                : t('tx.balance_hint', { amount: formatMoney(selectedAccount.balance) })}
             </small>
           )}
         </div>
 
         <div className="field">
-          <label htmlFor="tx-comment">Комментарий</label>
+          <label htmlFor="tx-comment">{t('tx.comment_label')}</label>
           <input
             id="tx-comment"
             type="text"
             maxLength="100"
             value={comment}
             onChange={(event) => setComment(event.target.value)}
-            placeholder="Необязательно"
+            placeholder={t('common.optional')}
           />
         </div>
 
@@ -412,10 +415,10 @@ function TransactionModal({ modal, data, onClose }) {
 
         <div className="modal-foot">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Отмена
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn-primary">
-            {editing ? 'Сохранить' : 'Добавить'}
+            {editing ? t('common.save') : t('common.add')}
           </button>
         </div>
       </form>

@@ -850,3 +850,40 @@
     transform: none;
   }
 }
+
+/* ==================== Тёмная тема (лендинг) ==================== */
+
+html[data-theme='dark'] .hero {
+  background: radial-gradient(circle at 82% 24%, #1c2a15 0, transparent 34%),
+    linear-gradient(180deg, #161d12 0%, var(--bg) 100%);
+}
+
+html[data-theme='dark'] .section-soft {
+  background: linear-gradient(180deg, #161d12 0%, #131a10 100%);
+}
+
+html[data-theme='dark'] .feature-card {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+html[data-theme='dark'] .step-card {
+  background: var(--card);
+}
+
+html[data-theme='dark'] .float-card {
+  background: rgba(26, 34, 22, 0.95);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme='dark'] .mini-progress {
+  background: #26301f;
+}
+
+html[data-theme='dark'] .hero-points li {
+  color: #9fb394;
+}
+
+html[data-theme='dark'] .hero-text h1 span {
+  color: #8ecb62;
+}

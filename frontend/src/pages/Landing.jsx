@@ -1,50 +1,27 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useLocale } from '../context/LocaleContext'
 import Icon from '../components/Icon'
 import catHelper from '../assets/cat-helper.png'
 
-const features = [
-  {
-    icon: 'users',
-    title: 'Общий бюджет семьи',
-    text: 'Все участники видят одни и те же счета, операции, цели и аналитику.'
-  },
-  {
-    icon: 'list',
-    title: 'Доходы и расходы',
-    text: 'Записывайте операции по счетам, а поиск и фильтры помогут быстро найти нужное.'
-  },
-  {
-    icon: 'target',
-    title: 'Цели и накопления',
-    text: 'Копите на отпуск, технику или ремонт и следите за прогрессом каждой цели.'
-  },
-  {
-    icon: 'chart',
-    title: 'Простая аналитика',
-    text: 'Смотрите, сколько денег пришло и на что ушла большая часть расходов.'
-  }
-]
-
-const steps = [
-  {
-    title: 'Создайте семью',
-    text: 'Зарегистрируйтесь и получите отдельное пространство для бюджета своей семьи.'
-  },
-  {
-    title: 'Записывайте операции',
-    text: 'Записывайте доходы и расходы по своим счетам. Всё остальное посчитается само.'
-  },
-  {
-    title: 'Копите на цели',
-    text: 'Создайте цель, пополняйте её и смотрите, сколько уже накоплено.'
-  }
-]
-
 export default function Landing() {
   const { session } = useAuth()
+  const { t } = useLocale()
   const [menuOpen, setMenuOpen] = useState(false)
+
+  const features = [
+    { icon: 'users', title: t('landing.f1_title'), text: t('landing.f1_text') },
+    { icon: 'list', title: t('landing.f2_title'), text: t('landing.f2_text') },
+    { icon: 'target', title: t('landing.f3_title'), text: t('landing.f3_text') },
+    { icon: 'chart', title: t('landing.f4_title'), text: t('landing.f4_text') }
+  ]
+
+  const steps = [
+    { title: t('landing.s1_title'), text: t('landing.s1_text') },
+    { title: t('landing.s2_title'), text: t('landing.s2_text') },
+    { title: t('landing.s3_title'), text: t('landing.s3_text') }
+  ]
 
   function closeMenu() {
     setMenuOpen(false)
@@ -63,22 +40,22 @@ export default function Landing() {
 
           <nav className={`landing-nav ${menuOpen ? 'open' : ''}`}>
             <a href="#features" onClick={closeMenu}>
-              Возможности
+              {t('landing.nav_features')}
             </a>
             <a href="#how" onClick={closeMenu}>
-              Как это работает
+              {t('landing.nav_how')}
             </a>
             {session ? (
               <Link to="/app" className="btn btn-light btn-sm" onClick={closeMenu}>
-                Открыть приложение
+                {t('landing.open_app')}
               </Link>
             ) : (
               <div className="nav-auth">
                 <Link to="/login" className="nav-login" onClick={closeMenu}>
-                  Войти
+                  {t('landing.login')}
                 </Link>
                 <Link to="/register" className="btn btn-light btn-sm" onClick={closeMenu}>
-                  Регистрация
+                  {t('landing.register')}
                 </Link>
               </div>
             )}
@@ -88,7 +65,7 @@ export default function Landing() {
             type="button"
             className="header-burger"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Меню"
+            aria-label={t('common.menu')}
           >
             <Icon name={menuOpen ? 'close' : 'menu'} />
           </button>
@@ -100,66 +77,65 @@ export default function Landing() {
           <div className="hero-text">
             <span className="eyebrow">
               <Icon name="paw" size={14} />
-              Семейный бюджет онлайн
+              {t('landing.eyebrow')}
             </span>
             <h1>
-              Семейный бюджет <span>под контролем</span>
+              {t('landing.title')} <span>{t('landing.title_accent')}</span>
             </h1>
-            <p className="hero-lead">
-              FamilyBudget помогает всей семье вести счета, записывать доходы и расходы, копить на
-              общие цели и понимать, куда уходят деньги.
-            </p>
+            <p className="hero-lead">{t('landing.lead')}</p>
             <div className="hero-actions">
               <Link to={session ? '/app' : '/register'} className="btn btn-primary btn-lg">
-                {session ? 'Открыть приложение' : 'Начать вести бюджет'}
+                {session ? t('landing.open_app') : t('landing.cta_start')}
                 <Icon name="arrowRight" size={18} />
               </Link>
               {!session && (
                 <Link to="/login" className="btn btn-outline btn-lg">
-                  Войти
+                  {t('landing.login')}
                 </Link>
               )}
             </div>
             <ul className="hero-points">
               <li>
                 <Icon name="check" size={16} />
-                Бесплатно
+                {t('landing.point_free')}
               </li>
               <li>
                 <Icon name="check" size={16} />
-                Для всей семьи
+                {t('landing.point_family')}
               </li>
               <li>
                 <Icon name="check" size={16} />
-                Прямо в браузере
+                {t('landing.point_browser')}
               </li>
             </ul>
           </div>
 
           <div className="hero-visual">
             <div className="hero-blob" />
-            <img className="hero-cat" src={catHelper} alt="Кот-помощник FamilyBudget" />
+            <img className="hero-cat" src={catHelper} alt={t('landing.cat_alt')} />
             <div className="float-card float-balance">
-              <span>Свободно сейчас</span>
+              <span>{t('landing.float_free')}</span>
               <strong>106 000 ₽</strong>
               <small>
                 <Icon name="arrowUp" size={13} />
-                на активных счетах семьи
+                {t('landing.float_free_sub')}
               </small>
             </div>
             <div className="float-card float-goal">
               <div className="float-goal-head">
-                <span>Отпуск на море</span>
+                <span>{t('landing.float_goal')}</span>
                 <b>28%</b>
               </div>
               <div className="mini-progress">
                 <i style={{ width: '28%' }} />
               </div>
-              <small>Накоплено 34 000 из 120 000 ₽</small>
+              <small>
+                {t('landing.float_saved', { saved: '34 000', total: '120 000 ₽' })}
+              </small>
             </div>
             <div className="float-badge">
               <Icon name="paw" size={16} />
-              Мяу!
+              {t('landing.meow')}
             </div>
           </div>
         </div>
@@ -168,9 +144,9 @@ export default function Landing() {
       <section id="features" className="section section-soft">
         <div className="container">
           <div className="section-head">
-            <span className="section-label">Возможности</span>
-            <h2>Всё нужное для семейного бюджета</h2>
-            <p>Ничего лишнего: операции, цели, семья и понятная аналитика.</p>
+            <span className="section-label">{t('landing.features_label')}</span>
+            <h2>{t('landing.features_title')}</h2>
+            <p>{t('landing.features_sub')}</p>
           </div>
           <div className="features-grid">
             {features.map((feature) => (
@@ -189,8 +165,8 @@ export default function Landing() {
       <section id="how" className="section">
         <div className="container">
           <div className="section-head">
-            <span className="section-label">Как это работает</span>
-            <h2>Три простых шага</h2>
+            <span className="section-label">{t('landing.how_label')}</span>
+            <h2>{t('landing.how_title')}</h2>
           </div>
           <div className="steps-grid">
             {steps.map((step, index) => (
@@ -208,11 +184,11 @@ export default function Landing() {
         <div className="container">
           <div className="cta-band">
             <div>
-              <h2>Пора навести порядок в семейном бюджете</h2>
-              <p>Зарегистрируйтесь и добавьте первую операцию — это займёт меньше минуты.</p>
+              <h2>{t('landing.cta_title')}</h2>
+              <p>{t('landing.cta_text')}</p>
             </div>
             <Link to={session ? '/app' : '/register'} className="btn btn-light btn-lg">
-              {session ? 'Перейти в кабинет' : 'Создать аккаунт'}
+              {session ? t('landing.cta_go') : t('landing.cta_create')}
               <Icon name="arrowRight" size={18} />
             </Link>
           </div>
@@ -227,7 +203,7 @@ export default function Landing() {
             </span>
             FamilyBudget
           </div>
-          <span>Учебный проект студентов РИС-25-1 и РИС-25-2, 2026 год</span>
+          <span>{t('landing.footer')}</span>
         </div>
       </footer>
     </div>

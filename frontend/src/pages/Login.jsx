@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useLocale } from '../context/LocaleContext'
 import { resetDemoData } from '../api/db'
 import AuthLayout from '../components/AuthLayout'
 
 export default function Login() {
   const { session, signIn } = useAuth()
+  const { t } = useLocale()
   const navigate = useNavigate()
   const [form, setForm] = useState({ identifier: '', password: '' })
   const [error, setError] = useState('')
@@ -41,57 +43,58 @@ export default function Login() {
   function handleReset() {
     resetDemoData()
     setError('')
-    setInfo('Демо-данные сброшены. Можно снова войти в демо-режим.')
+    setInfo(t('login.reset_info'))
   }
 
   return (
-    <AuthLayout title="Вход в личный кабинет" subtitle="Введите логин или email и пароль от аккаунта.">
+    <AuthLayout title={t('login.title')} subtitle={t('login.subtitle')}>
       <form className="form" onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="login-identifier">Логин или email</label>
+          <label htmlFor="login-identifier">{t('login.identifier')}</label>
           <input
             id="login-identifier"
             type="text"
             value={form.identifier}
             onChange={(event) => setForm({ ...form, identifier: event.target.value })}
-            placeholder="demo или demo@family.ru"
+            placeholder={t('login.identifier_ph')}
             autoComplete="username"
           />
         </div>
         <div className="field">
-          <label htmlFor="login-password">Пароль</label>
+          <label htmlFor="login-password">{t('login.password')}</label>
           <input
             id="login-password"
             type="password"
             value={form.password}
             onChange={(event) => setForm({ ...form, password: event.target.value })}
-            placeholder="Минимум 6 символов"
+            placeholder={t('login.password_ph')}
             autoComplete="current-password"
           />
         </div>
         {error && <p className="form-error">{error}</p>}
         <button type="submit" className="btn btn-primary btn-block">
-          Войти
+          {t('login.submit')}
         </button>
       </form>
 
       <div className="demo-box">
         <p>
-          Хотите посмотреть приложение без регистрации? Логин <b>demo</b>, пароль <b>123456</b>.
+          {t('login.demo_lead')} <b>demo</b>
+          {t('login.demo_mid')} <b>123456</b>.
         </p>
         <button type="button" className="btn btn-outline btn-sm" onClick={handleDemo}>
-          Войти в демо-режим
+          {t('login.demo_btn')}
         </button>
       </div>
 
       {info && <p className="form-success">{info}</p>}
 
       <p className="auth-switch">
-        Нет аккаунта? <Link to="/register">Зарегистрироваться</Link>
+        {t('login.no_account')} <Link to="/register">{t('login.sign_up')}</Link>
       </p>
       <div className="login-reset">
         <button type="button" className="link-btn" onClick={handleReset}>
-          Сбросить демо-данные
+          {t('login.reset')}
         </button>
       </div>
     </AuthLayout>

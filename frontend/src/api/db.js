@@ -1,4 +1,5 @@
 import { createSeedData } from './seed'
+import { t, getLocale } from '../i18n'
 
 const DB_KEY = 'family_budget_db_v2'
 const SESSION_KEY = 'family_budget_session_v2'
@@ -14,7 +15,8 @@ function round2(value) {
 }
 
 function money(value) {
-  return `${round2(value).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`
+  const locale = getLocale() === 'en' ? 'en-US' : 'ru-RU'
+  return `${round2(value).toLocaleString(locale, { maximumFractionDigits: 2 })} ₽`
 }
 
 function pad(value) {
@@ -104,9 +106,24 @@ function resolveSession(db) {
 function requireSession(db) {
   const current = resolveSession(db)
   if (!current) {
-    throw new Error('Сессия истекла, войдите снова')
+    throw new Error(t('err.session_expired'))
   }
   return current
+}
+
+// Системные категории переводим по id при смене языка
+function categoryLabel(category) {
+  if (!category) {
+    return t('fallback.other')
+  }
+  if (category.is_system) {
+    const key = `cat.${category.category_id}`
+    const translated = t(key)
+    if (translated !== key) {
+      return translated
+    }
+  }
+  return category.category_name
 }
 
 function publicUser(user) {
@@ -170,10 +187,10 @@ function checkTransaction(db, groupId, data, current = null) {
   const date = String(data.transaction_date || '').trim()
 
   if (typeId !== 1 && typeId !== 2) {
-    throw new Error('Выберите тип операции')
+    throw new Error(t('err.select_type'))
   }
   if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error('Введите сумму больше нуля')
+    throw new Error(t('err.amount_positive'))
   }
   const category = db.categories.find(
     (item) =>
@@ -182,19 +199,19 @@ function checkTransaction(db, groupId, data, current = null) {
       (item.is_system || item.group_id === groupId)
   )
   if (!category) {
-    throw new Error('Выберите категорию')
+    throw new Error(t('err.select_category'))
   }
   const account = db.accounts.find(
     (item) => item.account_id === accountId && item.group_id === groupId
   )
   if (!account) {
-    throw new Error('Выберите счёт')
+    throw new Error(t('err.select_account'))
   }
   if (account.is_archived && (!current || current.account_id !== accountId)) {
-    throw new Error('Счёт в архиве, выберите другой')
+    throw new Error(t('err.account_archived'))
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    throw new Error('Укажите дату')
+    throw new Error(t('err.specify_date'))
   }
 
   return {
@@ -220,19 +237,19 @@ export function getSession() {
 export function login(identifier, password) {
   const value = String(identifier || '').trim().toLowerCase()
   if (!value || !password) {
-    throw new Error('Введите логин и пароль')
+    throw new Error(t('err.enter_login_pass'))
   }
   const db = readDb()
   const user = db.users.find(
     (item) => item.is_active && (item.login === value || item.email === value)
   )
   if (!user || user.user_password !== password) {
-    throw new Error('Неверный логин или пароль')
+    throw new Error(t('err.wrong_login_pass'))
   }
   const member = db.members.find((item) => item.user_id === user.user_id)
   const group = member ? db.groups.find((item) => item.group_id === member.group_id) : null
   if (!group) {
-    throw new Error('У аккаунта нет семьи')
+    throw new Error(t('err.no_family'))
   }
   saveSession(user.user_id, group.group_id)
   return sessionResponse({ user, group, member })
@@ -246,30 +263,30 @@ export function register(form) {
   const familyName = String(form.group_name || '').trim()
 
   if (name.length < 2) {
-    throw new Error('Укажите имя и фамилию')
+    throw new Error(t('err.specify_name'))
   }
   if (!/^[a-z0-9_]{3,20}$/.test(loginValue)) {
-    throw new Error('Логин должен быть от 3 до 20 символов: латинские буквы, цифры и _')
+    throw new Error(t('err.login_rules'))
   }
   if (!isEmail(email)) {
-    throw new Error('Введите корректный email')
+    throw new Error(t('err.bad_email'))
   }
   if (password.length < 6) {
-    throw new Error('Пароль должен быть не короче 6 символов')
+    throw new Error(t('err.password_short'))
   }
 
   const db = readDb()
   if (db.users.some((item) => item.login === loginValue)) {
-    throw new Error('Такой логин уже занят')
+    throw new Error(t('err.login_taken'))
   }
   if (db.users.some((item) => item.email === email)) {
-    throw new Error('Этот email уже зарегистрирован')
+    throw new Error(t('err.email_taken'))
   }
 
   const parts = name.split(/\s+/)
   let groupName = familyName
   if (!groupName) {
-    groupName = parts.length > 1 ? `Семья ${parts[parts.length - 1]}` : `Бюджет ${parts[0]}`
+    groupName = parts.length > 1 ? t('fallback.family_of', { name: parts[parts.length - 1] }) : t('fallback.budget_of', { name: parts[0] })
   }
   groupName = groupName.slice(0, 50)
 
@@ -299,7 +316,7 @@ export function register(form) {
   }
   const account = {
     account_id: nextId(db.accounts, 'account_id'),
-    account_name: 'Основная карта',
+    account_name: t('fallback.main_card'),
     initial_balance: 0,
     is_archived: false,
     group_id: group.group_id,
@@ -366,10 +383,10 @@ export function getBudgetData(groupId) {
       const account = accountsById.get(item.account_id)
       return {
         ...item,
-        category_name: category ? category.category_name : 'Другое',
+        category_name: categoryLabel(category),
         category_color: category && category.color ? category.color : '#6b7a8f',
-        author_name: author ? author.user_name : 'Бывший участник',
-        account_name: account ? account.account_name : 'Удалённый счёт'
+        author_name: author ? author.user_name : t('fallback.former_member'),
+        account_name: account ? account.account_name : t('fallback.deleted_account')
       }
     })
     .sort((a, b) => {
@@ -387,9 +404,9 @@ export function getBudgetData(groupId) {
     const user = member ? users.get(member.user_id) : null
     return {
       ...item,
-      goal_name: goalNames.get(item.goal_id) || 'Удалённая цель',
-      account_name: account ? account.account_name : 'Удалённый счёт',
-      member_name: user ? user.user_name : 'Бывший участник'
+      goal_name: goalNames.get(item.goal_id) || t('fallback.deleted_goal'),
+      account_name: account ? account.account_name : t('fallback.deleted_account'),
+      member_name: user ? user.user_name : t('fallback.former_member')
     }
   })
 
@@ -404,13 +421,13 @@ export function getBudgetData(groupId) {
   return {
     group: {
       ...publicGroup(group),
-      currency_name: currencies.get(group.currency_id)?.currency_name || 'Российский рубль'
+      currency_name: currencies.get(group.currency_id)?.currency_name || t('fallback.currency')
     },
     members,
     accounts: groupAccounts,
-    categories: db.categories.filter(
-      (item) => item.is_system || item.group_id === groupId
-    ),
+    categories: db.categories
+      .filter((item) => item.is_system || item.group_id === groupId)
+      .map((item) => ({ ...item, category_name: categoryLabel(item) })),
     types: db.types.filter((item) => item.is_system || item.group_id === groupId),
     transactions,
     goals,
@@ -435,7 +452,7 @@ export function updateTransaction(transactionId, data) {
   const db = readDb()
   const target = db.transactions.find((item) => item.transaction_id === transactionId)
   if (!target) {
-    throw new Error('Операция не найдена')
+    throw new Error(t('err.tx_not_found'))
   }
   const tx = checkTransaction(db, target.group_id, data, target)
   Object.assign(target, tx)
@@ -452,15 +469,15 @@ export function addAccount(groupId, data) {
   const name = String(data.account_name || '').trim()
   const initial = round2(data.initial_balance)
   if (name.length < 2) {
-    throw new Error('Укажите название счёта')
+    throw new Error(t('err.account_name'))
   }
   if (!Number.isFinite(initial) || initial < 0) {
-    throw new Error('Начальный остаток не может быть отрицательным')
+    throw new Error(t('err.negative_balance'))
   }
   const db = readDb()
   const group = db.groups.find((item) => item.group_id === groupId)
   if (!group) {
-    throw new Error('Семья не найдена')
+    throw new Error(t('err.family_not_found'))
   }
   db.accounts.push({
     account_id: nextId(db.accounts, 'account_id'),
@@ -477,15 +494,15 @@ export function updateAccount(accountId, data) {
   const name = String(data.account_name || '').trim()
   const initial = round2(data.initial_balance)
   if (name.length < 2) {
-    throw new Error('Укажите название счёта')
+    throw new Error(t('err.account_name'))
   }
   if (!Number.isFinite(initial) || initial < 0) {
-    throw new Error('Начальный остаток не может быть отрицательным')
+    throw new Error(t('err.negative_balance'))
   }
   const db = readDb()
   const account = db.accounts.find((item) => item.account_id === accountId)
   if (!account) {
-    throw new Error('Счёт не найден')
+    throw new Error(t('err.account_not_found'))
   }
   account.account_name = name.slice(0, 150)
   account.initial_balance = initial
@@ -496,14 +513,14 @@ export function setAccountArchived(accountId, archived) {
   const db = readDb()
   const account = db.accounts.find((item) => item.account_id === accountId)
   if (!account) {
-    throw new Error('Счёт не найден')
+    throw new Error(t('err.account_not_found'))
   }
   if (archived) {
     const activeCount = db.accounts.filter(
       (item) => item.group_id === account.group_id && !item.is_archived
     ).length
     if (activeCount <= 1) {
-      throw new Error('Нельзя архивировать единственный активный счёт')
+      throw new Error(t('err.last_account'))
     }
   }
   account.is_archived = Boolean(archived)
@@ -517,23 +534,23 @@ export function addGoal(groupId, userId, data) {
   const deadline = String(data.planned_date_of_finish || '').trim()
 
   if (name.length < 2) {
-    throw new Error('Укажите название цели')
+    throw new Error(t('err.goal_name'))
   }
   if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error('Введите сумму цели больше нуля')
+    throw new Error(t('err.goal_amount'))
   }
   if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
-    throw new Error('Укажите корректную дату')
+    throw new Error(t('err.bad_date'))
   }
   const today = todayISO()
   if (deadline && deadline < today) {
-    throw new Error('Дата окончания не может быть в прошлом')
+    throw new Error(t('err.deadline_past'))
   }
 
   const db = readDb()
   const group = db.groups.find((item) => item.group_id === groupId)
   if (!group) {
-    throw new Error('Семья не найдена')
+    throw new Error(t('err.family_not_found'))
   }
   db.goals.push({
     goal_id: nextId(db.goals, 'goal_id'),
@@ -555,13 +572,13 @@ export function addGoal(groupId, userId, data) {
 export function contributeToGoal(goalId, accountId, value) {
   const amount = round2(value)
   if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error('Введите сумму больше нуля')
+    throw new Error(t('err.amount_positive'))
   }
   const db = readDb()
   const current = requireSession(db)
   const goal = db.goals.find((item) => item.goal_id === goalId)
   if (!goal || goal.group_id !== current.group.group_id) {
-    throw new Error('Цель не найдена')
+    throw new Error(t('err.goal_not_found'))
   }
   const account = db.accounts.find(
     (item) =>
@@ -570,7 +587,7 @@ export function contributeToGoal(goalId, accountId, value) {
       !item.is_archived
   )
   if (!account) {
-    throw new Error('Выберите активный счёт')
+    throw new Error(t('err.select_active_account'))
   }
 
   const saved = db.contributions
@@ -578,14 +595,14 @@ export function contributeToGoal(goalId, accountId, value) {
     .reduce((sum, item) => sum + Number(item.amount), 0)
   const left = round2(Number(goal.amount) - saved)
   if (left <= 0) {
-    throw new Error('Цель уже достигнута')
+    throw new Error(t('err.goal_done'))
   }
   if (amount > left) {
-    throw new Error(`Сумма больше остатка: осталось ${money(left)}`)
+    throw new Error(t('err.more_than_left', { amount: money(left) }))
   }
   const available = accountBalance(db, account)
   if (amount > available) {
-    throw new Error(`На счёте «${account.account_name}» доступно ${money(available)}`)
+    throw new Error(t('err.not_enough_on_account', { name: account.account_name, amount: money(available) }))
   }
 
   db.contributions.push({
@@ -615,16 +632,16 @@ export function addMember(groupId, data) {
   const name = String(data.user_name || '').trim()
   const email = normalizeEmail(data.email)
   if (name.length < 2) {
-    throw new Error('Укажите имя участника')
+    throw new Error(t('err.member_name'))
   }
   if (!isEmail(email)) {
-    throw new Error('Введите корректный email')
+    throw new Error(t('err.bad_email'))
   }
 
   const db = readDb()
   const current = requireSession(db)
   if (current.member.group_id !== groupId || !current.member.is_owner) {
-    throw new Error('Добавлять участников может только владелец семьи')
+    throw new Error(t('err.owner_only_add'))
   }
   const existing = db.users.find((item) => item.email === email)
   if (existing) {
@@ -632,9 +649,9 @@ export function addMember(groupId, data) {
       (item) => item.group_id === groupId && item.user_id === existing.user_id
     )
     if (inFamily) {
-      throw new Error('Этот участник уже в семье')
+      throw new Error(t('err.already_in_family'))
     }
-    throw new Error('Пользователь с таким email уже зарегистрирован в другой семье')
+    throw new Error(t('err.email_in_other_family'))
   }
 
   let base = email
@@ -678,19 +695,19 @@ export function removeMember(groupId, userId) {
   const db = readDb()
   const current = requireSession(db)
   if (current.member.group_id !== groupId || !current.member.is_owner) {
-    throw new Error('Удалять участников может только владелец семьи')
+    throw new Error(t('err.owner_only_remove'))
   }
   if (userId === current.user.user_id) {
-    throw new Error('Нельзя удалить самого себя')
+    throw new Error(t('err.cant_remove_self'))
   }
   const target = db.members.find(
     (item) => item.group_id === groupId && item.user_id === userId
   )
   if (!target) {
-    throw new Error('Участник не найден')
+    throw new Error(t('err.member_not_found'))
   }
   if (target.is_owner) {
-    throw new Error('Нельзя удалить владельца семьи')
+    throw new Error(t('err.cant_remove_owner'))
   }
   db.members = db.members.filter(
     (item) => !(item.group_id === groupId && item.user_id === userId)
