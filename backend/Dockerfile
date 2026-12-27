@@ -6,7 +6,7 @@ COPY package*.json ./
 RUN npm install --ignore-scripts
 
 COPY . .
-RUN npx prisma generate
+RUN DATABASE_URL="postgresql://user:pass@localhost:5432/db" npx prisma generate
 
 EXPOSE 3000
 
