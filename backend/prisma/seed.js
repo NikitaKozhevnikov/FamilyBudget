@@ -25,53 +25,56 @@ async function main() {
     create: { currency_id: 'RUB', currency_name: 'Российский рубль' }
   })
 
-  // типы операций
-  const types = [
-    { type_id: 1, type_name: 'Доход', is_system: true },
-    { type_id: 2, type_name: 'Расход', is_system: true }
+  // 2. Категории (без ручной передачи category_id!)
+  const categoryNames = [
+    'Продукты',
+    'Жильё',
+    'Транспорт',
+    'Кафе и рестораны',
+    'Развлечения',
+    'Здоровье',
+    'Покупки',
+    'Другое',
+    'Зарплата',
+    'Фриланс',
+    'Подарки',
+    'Проценты по вкладам'
   ]
-  for (const t of types) {
-    await prisma.type.upsert({
-      where: { type_id: t.type_id },
-      update: {},
-      create: t
-    })
+
+  const catMap = {}
+  for (const name of categoryNames) {
+    let cat = await prisma.category.findFirst({ where: { category_name: name } })
+    if (!cat) {
+      cat = await prisma.category.create({
+        data: { category_name: name, is_system: true }
+      })
+    }
+    catMap[name] = cat.category_id
   }
 
-  // категории
- const categories = [
-    { category_id: 1, category_name: 'Продукты', is_system: true },
-    { category_id: 2, category_name: 'Жильё', is_system: true },
-    { category_id: 3, category_name: 'Транспорт', is_system: true },
-    { category_id: 4, category_name: 'Кафе и рестораны', is_system: true },
-    { category_id: 5, category_name: 'Развлечения', is_system: true },
-    { category_id: 6, category_name: 'Здоровье', is_system: true },
-    { category_id: 7, category_name: 'Покупки', is_system: true },
-    { category_id: 8, category_name: 'Другое', is_system: true },
-    { category_id: 9, category_name: 'Зарплата', is_system: true },
-    { category_id: 10, category_name: 'Фриланс', is_system: true },
-    { category_id: 11, category_name: 'Подарки', is_system: true },
-    { category_id: 12, category_name: 'Проценты по вкладам', is_system: true }
-  ]
-  for (const c of categories) {
-    await prisma.category.upsert({
-      where: { category_id: c.category_id },
-      update: {},
-      create: c
-    })
+  // типы операций (без ручной передачи type_id!)
+  const typeNames = ['Доход', 'Расход']
+  const typeMap = {}
+  for (const name of typeNames) {
+    let t = await prisma.type.findFirst({ where: { type_name: name } })
+    if (!t) {
+      t = await prisma.type.create({
+        data: { type_name: name, is_system: true }
+      })
+    }
+    typeMap[name] = t.type_id
   }
 
   // роли и права
-  const ownerRole = await prisma.role_system.upsert({
-    where: { role_id: 1 },
-    update: {},
-    create: { role_name: 'Владелец' }
-  })
-  const memberRole = await prisma.role_system.upsert({
-    where: { role_id: 2 },
-    update: {},
-    create: { role_name: 'Участник' }
-  })
+  let ownerRole = await prisma.role_system.findFirst({ where: { role_name: 'Владелец' } })
+  if (!ownerRole) {
+    ownerRole = await prisma.role_system.create({ data: { role_name: 'Владелец' } })
+  }
+
+  let memberRole = await prisma.role_system.findFirst({ where: { role_name: 'Участник' } })
+  if (!memberRole) {
+    memberRole = await prisma.role_system.create({ data: { role_name: 'Участник' } })
+  }
 
   const fullPerm = await prisma.permission_system.upsert({
     where: { code: 'MANAGE_ALL' },
@@ -128,7 +131,7 @@ async function main() {
       }
     })
 
-    // 6. Демо-семья и участники
+    // семья и участники
     const group = await prisma.group_system.create({
       data: {
         group_name: 'Семья Соколовых',
@@ -187,11 +190,11 @@ async function main() {
     // транзакции
     await prisma.transaction_system.createMany({
       data: [
-        { amount: 60000, transaction_comment: 'Зарплата', transaction_date: daysAgo(3), account_id: cardAcc.account_id, created_by: alex.user_id, category_id: 9, type_id: 1, currency_id: 'RUB' },
-        { amount: 45000, transaction_comment: 'Зарплата', transaction_date: daysAgo(2), account_id: cardAcc.account_id, created_by: maria.user_id, category_id: 9, type_id: 1, currency_id: 'RUB' },
-        { amount: 28000, transaction_comment: 'Квартплата', transaction_date: daysAgo(3), account_id: cardAcc.account_id, created_by: alex.user_id, category_id: 2, type_id: 2, currency_id: 'RUB' },
-        { amount: 3900, transaction_comment: 'Хлеб, молоко, овощи', transaction_date: daysAgo(2), account_id: cardAcc.account_id, created_by: alex.user_id, category_id: 1, type_id: 2, currency_id: 'RUB' },
-        { amount: 4200, transaction_comment: 'Продукты на неделю', transaction_date: daysAgo(5), account_id: cashAcc.account_id, created_by: maria.user_id, category_id: 1, type_id: 2, currency_id: 'RUB' }
+        { amount: 60000, transaction_comment: 'Зарплата', transaction_date: daysAgo(3), account_id: cardAcc.account_id, created_by: alex.user_id, category_id: catMap['Зарплата'], type_id: typeMap['Доход'], currency_id: 'RUB' },
+        { amount: 45000, transaction_comment: 'Зарплата', transaction_date: daysAgo(2), account_id: cardAcc.account_id, created_by: maria.user_id, category_id: catMap['Зарплата'], type_id: typeMap['Доход'], currency_id: 'RUB' },
+        { amount: 28000, transaction_comment: 'Квартплата', transaction_date: daysAgo(3), account_id: cardAcc.account_id, created_by: alex.user_id, category_id: catMap['Жильё'], type_id: typeMap['Расход'], currency_id: 'RUB' },
+        { amount: 3900, transaction_comment: 'Хлеб, молоко, овощи', transaction_date: daysAgo(2), account_id: cardAcc.account_id, created_by: alex.user_id, category_id: catMap['Продукты'], type_id: typeMap['Расход'], currency_id: 'RUB' },
+        { amount: 4200, transaction_comment: 'Продукты на неделю', transaction_date: daysAgo(5), account_id: cashAcc.account_id, created_by: maria.user_id, category_id: catMap['Продукты'], type_id: typeMap['Расход'], currency_id: 'RUB' }
       ]
     })
 
