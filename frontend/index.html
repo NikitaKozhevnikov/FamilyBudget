@@ -18,6 +18,19 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Применяем сохранённые тему и язык до первой отрисовки, чтобы не мигало
+      try {
+        var savedTheme = localStorage.getItem('family_budget_theme')
+        document.documentElement.dataset.theme =
+          savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light'
+        var savedLocale = localStorage.getItem('family_budget_locale')
+        document.documentElement.lang =
+          savedLocale === 'en' || savedLocale === 'ru' ? savedLocale : 'ru'
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

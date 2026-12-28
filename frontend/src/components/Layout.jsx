@@ -2,22 +2,17 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useBudget } from '../context/BudgetContext'
+import { useLocale } from '../context/LocaleContext'
+import { useTheme } from '../context/ThemeContext'
 import { initials } from '../utils/helpers'
 import Icon from './Icon'
 import catSmall from '../assets/cat-small.png'
 
-const links = [
-  { to: '/app', label: 'Обзор', icon: 'home', end: true },
-  { to: '/app/transactions', label: 'Операции', icon: 'list' },
-  { to: '/app/accounts', label: 'Счета', icon: 'wallet' },
-  { to: '/app/goals', label: 'Цели', icon: 'target' },
-  { to: '/app/family', label: 'Семья', icon: 'users' },
-  { to: '/app/analytics', label: 'Аналитика', icon: 'chart' }
-]
-
 export default function Layout() {
   const { session, signOut } = useAuth()
   const { data, toast } = useBudget()
+  const { t, locale } = useLocale()
+  const { theme, toggleTheme } = useTheme()
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
@@ -27,15 +22,25 @@ export default function Layout() {
   }, [location.pathname])
 
   if (!data) {
-    return <div className="loading">Загрузка...</div>
+    return <div className="loading">{t('common.loading')}</div>
   }
+
+  const links = [
+    { to: '/app', label: t('nav.dashboard'), icon: 'home', end: true },
+    { to: '/app/transactions', label: t('nav.transactions'), icon: 'list' },
+    { to: '/app/accounts', label: t('nav.accounts'), icon: 'wallet' },
+    { to: '/app/goals', label: t('nav.goals'), icon: 'target' },
+    { to: '/app/family', label: t('nav.family'), icon: 'users' },
+    { to: '/app/analytics', label: t('nav.analytics'), icon: 'chart' },
+    { to: '/app/settings', label: t('nav.settings'), icon: 'settings' }
+  ]
 
   function handleLogout() {
     signOut()
     navigate('/')
   }
 
-  const today = new Date().toLocaleDateString('ru-RU', {
+  const today = new Date().toLocaleDateString(locale === 'en' ? 'en-US' : 'ru-RU', {
     day: 'numeric',
     month: 'long',
     year: 'numeric'
@@ -47,7 +52,7 @@ export default function Layout() {
         <button
           type="button"
           className="sidebar-backdrop"
-          aria-label="Закрыть меню"
+          aria-label={t('common.close_menu')}
           onClick={() => setMenuOpen(false)}
         />
       )}
@@ -77,7 +82,7 @@ export default function Layout() {
         <div className="sidebar-bottom">
           <div className="side-tip">
             <img src={catSmall} alt="" />
-            <p>Мяу! Данные семьи пока хранятся в этом браузере.</p>
+            <p>{t('layout.tip')}</p>
           </div>
           <div className="side-user">
             <span className="avatar">{initials(session.user.user_name)}</span>
@@ -89,8 +94,8 @@ export default function Layout() {
               type="button"
               className="icon-btn"
               onClick={handleLogout}
-              title="Выйти"
-              aria-label="Выйти"
+              title={t('layout.logout')}
+              aria-label={t('layout.logout')}
             >
               <Icon name="logout" size={18} />
             </button>
@@ -105,13 +110,22 @@ export default function Layout() {
               type="button"
               className="icon-btn burger"
               onClick={() => setMenuOpen(true)}
-              aria-label="Открыть меню"
+              aria-label={t('common.open_menu')}
             >
               <Icon name="menu" />
             </button>
             <span className="topbar-date">{today}</span>
           </div>
           <div className="topbar-right">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? t('layout.theme_to_light') : t('layout.theme_to_dark')}
+              aria-label={theme === 'dark' ? t('layout.theme_to_light') : t('layout.theme_to_dark')}
+            >
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+            </button>
             <span className="group-pill">
               <Icon name="users" size={15} />
               {data.group.group_name}

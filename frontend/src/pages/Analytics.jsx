@@ -1,11 +1,22 @@
 import { useState } from 'react'
 import { useBudget } from '../context/BudgetContext'
-import { categoryBreakdown, formatMoney, formatPercent, monthStartISO } from '../utils/helpers'
+import { useLocale } from '../context/LocaleContext'
+import {
+  categoryBreakdown,
+  formatMoney,
+  formatPercent,
+  monthBuckets,
+  monthLabel,
+  monthStartISO
+} from '../utils/helpers'
 import Icon from '../components/Icon'
+import DonutChart from '../components/charts/DonutChart'
+import BarChart from '../components/charts/BarChart'
 import catSmall from '../assets/cat-small.png'
 
 export default function Analytics() {
   const { data } = useBudget()
+  const { t } = useLocale()
   const [period, setPeriod] = useState('month')
   const [typeId, setTypeId] = useState(2)
 
@@ -27,31 +38,57 @@ export default function Analytics() {
 
   const breakdown = categoryBreakdown(transactions, typeId)
   const top = breakdown.items[0]
-  const periodText = isMonth ? 'за текущий месяц' : 'за всё время'
-  const typeText = typeId === 1 ? 'доходов' : 'расходов'
+  const periodText = isMonth ? t('an.period_month_text') : t('an.period_all_text')
+  const typeText = typeId === 1 ? t('an.type_income') : t('an.type_expense')
 
-  let tip = `Мяу! ${isMonth ? 'За текущий месяц' : 'За всё время'} ${typeText} пока нет. ${
-    isMonth ? 'Попробуйте выбрать другой период.' : 'Добавьте операции, и здесь появится разбор по категориям.'
-  }`
+  let tip = isMonth
+    ? t('an.tip_none_month', { type: typeText })
+    : t('an.tip_none_all', { type: typeText })
   if (top) {
     tip =
       typeId === 2
-        ? `Мяу! Главная статья расходов ${periodText} — «${top.name}»: ${formatMoney(top.amount)} (${formatPercent(top.percent)}).`
-        : `Мяу! Главный источник доходов ${periodText} — «${top.name}»: ${formatMoney(top.amount)} (${formatPercent(top.percent)}).`
+        ? t('an.tip_top_expense', {
+            period: periodText,
+            name: top.name,
+            amount: formatMoney(top.amount),
+            percent: formatPercent(top.percent)
+          })
+        : t('an.tip_top_income', {
+            period: periodText,
+            name: top.name,
+            amount: formatMoney(top.amount),
+            percent: formatPercent(top.percent)
+          })
   }
+
+  const donutData = breakdown.items.map((item) => ({
+    key: String(item.category_id),
+    label: item.name,
+    value: item.amount,
+    color: item.color
+  }))
+
+  const buckets = monthBuckets(data.transactions, 6)
+  const barData = buckets.map((bucket) => ({
+    key: bucket.key,
+    label: monthLabel(bucket.date),
+    income: bucket.income,
+    expense: bucket.expense
+  }))
+  const hasBars = buckets.some((bucket) => bucket.income > 0 || bucket.expense > 0)
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Аналитика</h1>
-          <p>Доходы, расходы и распределение денег по категориям за выбранный период.</p>
+          <h1>{t('an.title')}</h1>
+          <p>{t('an.subtitle')}</p>
         </div>
         <div className="period-picker">
-          <label htmlFor="analytics-period">Период</label>
+          <label htmlFor="analytics-period">{t('an.period')}</label>
           <select id="analytics-period" value={period} onChange={(event) => setPeriod(event.target.value)}>
-            <option value="month">Текущий месяц</option>
-            <option value="all">За всё время</option>
+            <option value="month">{t('an.period_month')}</option>
+            <option value="all">{t('an.period_all')}</option>
           </select>
         </div>
       </div>
@@ -62,7 +99,7 @@ export default function Analytics() {
             <Icon name="arrowDown" size={22} />
           </span>
           <div>
-            <span className="stat-label">Доходы</span>
+            <span className="stat-label">{t('common.income')}</span>
             <strong className="stat-value">{formatMoney(income)}</strong>
             <small className="stat-sub">{periodText}</small>
           </div>
@@ -72,7 +109,7 @@ export default function Analytics() {
             <Icon name="arrowUp" size={22} />
           </span>
           <div>
-            <span className="stat-label">Расходы</span>
+            <span className="stat-label">{t('common.expense')}</span>
             <strong className="stat-value">{formatMoney(expense)}</strong>
             <small className="stat-sub">{periodText}</small>
           </div>
@@ -82,11 +119,11 @@ export default function Analytics() {
             <Icon name="wallet" size={22} />
           </span>
           <div>
-            <span className="stat-label">Баланс</span>
+            <span className="stat-label">{t('an.balance')}</span>
             <strong className={balance < 0 ? 'stat-value negative' : 'stat-value'}>
               {formatMoney(balance)}
             </strong>
-            <small className="stat-sub">доходы минус расходы</small>
+            <small className="stat-sub">{t('an.balance_sub')}</small>
           </div>
         </article>
       </div>
@@ -98,21 +135,23 @@ export default function Analytics() {
 
       <section className="card">
         <div className="card-head">
-          <h2>{typeId === 1 ? 'Доходы по категориям' : 'Расходы по категориям'}</h2>
+          <h2>
+            {typeId === 1 ? t('an.by_categories_income') : t('an.by_categories_expense')}
+          </h2>
           <div className="type-toggle small">
             <button
               type="button"
               className={typeId === 2 ? 'active expense' : ''}
               onClick={() => setTypeId(2)}
             >
-              Расходы
+              {t('common.expense')}
             </button>
             <button
               type="button"
               className={typeId === 1 ? 'active income' : ''}
               onClick={() => setTypeId(1)}
             >
-              Доходы
+              {t('common.income')}
             </button>
           </div>
         </div>
@@ -120,39 +159,30 @@ export default function Analytics() {
         {breakdown.items.length === 0 ? (
           <div className="empty">
             <img src={catSmall} alt="" />
-            <h3>{isMonth ? 'За текущий месяц данных нет' : 'Данных пока нет'}</h3>
-            <p>
-              {typeId === 1
-                ? 'Добавьте доход, и он появится в списке категорий.'
-                : 'Добавьте расход, и он появится в списке категорий.'}
-            </p>
+            <h3>{isMonth ? t('an.empty_month') : t('an.empty_all')}</h3>
+            <p>{typeId === 1 ? t('an.empty_income') : t('an.empty_expense')}</p>
           </div>
         ) : (
-          <div className="breakdown-list">
-            {breakdown.items.map((item) => (
-              <div className="breakdown-row" key={item.category_id}>
-                <div className="breakdown-head">
-                  <span className="cat-cell">
-                    <i className="dot" style={{ background: item.color }} />
-                    {item.name}
-                  </span>
-                  <strong>{formatMoney(item.amount)}</strong>
-                </div>
-                <div className="breakdown-bar">
-                  <i
-                    style={{
-                      width: `${Math.max(3, item.percent)}%`,
-                      background: item.color
-                    }}
-                  />
-                </div>
-                <div className="breakdown-meta">
-                  <span>Операций: {item.count}</span>
-                  <span>{formatPercent(item.percent)} от всех {typeText}</span>
-                </div>
-              </div>
-            ))}
+          <DonutChart data={donutData} formatValue={formatMoney} centerLabel={typeText} />
+        )}
+      </section>
+
+      <section className="card">
+        <div className="card-head">
+          <div>
+            <h2>{t('an.monthly_title')}</h2>
+            <p className="card-sub">{t('an.monthly_sub')}</p>
           </div>
+        </div>
+        {hasBars ? (
+          <BarChart
+            data={barData}
+            formatValue={formatMoney}
+            legendIncome={t('common.income')}
+            legendExpense={t('common.expense')}
+          />
+        ) : (
+          <p className="muted-text">{t('dash.chart_empty')}</p>
         )}
       </section>
     </>

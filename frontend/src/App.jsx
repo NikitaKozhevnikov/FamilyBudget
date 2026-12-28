@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { BudgetProvider } from './context/BudgetContext'
+import Settings from './pages/Settings'
 import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
 import Landing from './pages/Landing'
@@ -30,6 +31,7 @@ export default function App() {
                 <Route path="goals" element={<Goals />} />
                 <Route path="family" element={<Family />} />
                 <Route path="analytics" element={<Analytics />} />
+                <Route path="settings" element={<Settings />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

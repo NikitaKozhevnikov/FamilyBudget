@@ -1,0 +1,1812 @@
+[
+  {
+    "id": "TC001",
+    "title": "Create a transaction",
+    "description": "An authenticated user can create a valid transaction and see it appear in the transaction list.",
+    "category": "Transactions management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/transactions"
+      },
+      {
+        "type": "action",
+        "description": "Open the add transaction form"
+      },
+      {
+        "type": "action",
+        "description": "Select an expense transaction type"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the amount field with a positive value"
+      },
+      {
+        "type": "action",
+        "description": "Select a valid date"
+      },
+      {
+        "type": "action",
+        "description": "Select a valid category"
+      },
+      {
+        "type": "action",
+        "description": "Select a valid account"
+      },
+      {
+        "type": "action",
+        "description": "Save the transaction"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new transaction appears in the list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the transaction totals update"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Sign in with existing credentials",
+    "description": "An authenticated user can sign in with valid credentials and reach the dashboard.",
+    "category": "User login and demo mode",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Create an account",
+    "description": "An authenticated user can create a new account and see it appear in the active accounts list.",
+    "category": "Accounts management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/accounts"
+      },
+      {
+        "type": "action",
+        "description": "Open the new account form"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the account name with a valid unique name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the opening balance with a non-negative amount"
+      },
+      {
+        "type": "action",
+        "description": "Save the account"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new account appears in the active accounts list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Enter demo mode from the login page",
+    "description": "A visitor can enter the seeded demo session from the login page and reach the dashboard.",
+    "category": "User login and demo mode",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to enter demo mode"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Review dashboard summary",
+    "description": "An authenticated user can open the dashboard and see the main family money summary, recent activity, top accounts, and goal progress.",
+    "category": "Dashboard overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard summary is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify recent transactions and account and goal summaries are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Log out and return to the public landing page",
+    "description": "This verifies that an authenticated user can end the session and is taken back to the public landing page.",
+    "category": "Session logout",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Click the logout control in the app layout"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user returns to the public landing page"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Restore the signed-in session after refresh",
+    "description": "An authenticated user stays signed in after refreshing the browser and remains on the dashboard.",
+    "category": "User login and demo mode",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Wait for the dashboard to load"
+      },
+      {
+        "type": "action",
+        "description": "Refresh the page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Create and fund a savings goal",
+    "description": "A family owner can create a savings goal and add funding from an available account balance.",
+    "category": "savings goal funding",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/goals"
+      },
+      {
+        "type": "action",
+        "description": "Open the new goal form"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the goal details with valid values"
+      },
+      {
+        "type": "action",
+        "description": "Save the goal"
+      },
+      {
+        "type": "action",
+        "description": "Open the funding form for the new goal"
+      },
+      {
+        "type": "action",
+        "description": "Enter a valid funding amount"
+      },
+      {
+        "type": "action",
+        "description": "Select a funding account"
+      },
+      {
+        "type": "action",
+        "description": "Save the funding"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the goal progress is updated"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the funded amount is reflected in the goal list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Open the app from landing when a session exists",
+    "description": "A returning signed-in user can open the app directly from the landing page and reach the dashboard.",
+    "category": "Landing page navigation",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to open the app"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "Register a new family workspace",
+    "description": "A public visitor can create a new account and family workspace and arrive in the app after registration.",
+    "category": "Registration",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /register"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the registration form with valid user and family details"
+      },
+      {
+        "type": "action",
+        "description": "Submit the registration form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new family workspace is available"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Fund a goal from an active account",
+    "description": "A user can contribute money from an active account to a goal and see the goal progress increase.",
+    "category": "Savings goals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/goals"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to fund a goal"
+      },
+      {
+        "type": "action",
+        "description": "Select an active account"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a valid contribution amount"
+      },
+      {
+        "type": "action",
+        "description": "Save the contribution"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the goal progress increases"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the contribution is reflected in the goal card"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Prevent access to the app after logging out",
+    "description": "This verifies that once the user logs out, opening the protected app route sends them back to the public landing page.",
+    "category": "Session logout",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Click the logout control in the app layout"
+      },
+      {
+        "type": "action",
+        "description": "Click the dashboard link from the public landing page or navigate to the app entry from the public site"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user is redirected to the public landing page"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "Persist settings after refresh",
+    "description": "An authenticated user can change preferences in settings and keep them after reloading the page.",
+    "category": "language switching",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/settings"
+      },
+      {
+        "type": "action",
+        "description": "Change the theme setting"
+      },
+      {
+        "type": "action",
+        "description": "Change the language setting"
+      },
+      {
+        "type": "action",
+        "description": "Refresh the page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected theme is still applied"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected language is still applied"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Open transactions from dashboard shortcut",
+    "description": "An authenticated user can use the dashboard shortcut to reach the transactions page.",
+    "category": "Dashboard overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app"
+      },
+      {
+        "type": "action",
+        "description": "Click the shortcut to add a transaction"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the transactions page is displayed with the add transaction flow open"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Edit a transaction",
+    "description": "An authenticated user can update an existing transaction and see the changed row reflected in the list.",
+    "category": "Transactions management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/transactions"
+      },
+      {
+        "type": "action",
+        "description": "Open an existing transaction for editing"
+      },
+      {
+        "type": "action",
+        "description": "Change the transaction details"
+      },
+      {
+        "type": "action",
+        "description": "Save the transaction"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated transaction appears in the list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "Allow a new member to sign in and reach the shared workspace",
+    "description": "A newly invited family member can sign in with the generated credentials and see the shared family workspace.",
+    "category": "family member invitation/removal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/family"
+      },
+      {
+        "type": "action",
+        "description": "Open the add member form"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the new member details with valid values"
+      },
+      {
+        "type": "action",
+        "description": "Save the new member"
+      },
+      {
+        "type": "action",
+        "description": "Sign out of the current session"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with the new member identifier"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with the generated member password"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the shared family workspace is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new member profile is active"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "Complete a goal by funding the full target",
+    "description": "A user can fund a goal to its full target and then see it marked as done with a completion date.",
+    "category": "Savings goals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/goals"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to fund a goal"
+      },
+      {
+        "type": "action",
+        "description": "Select an active account"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a contribution amount that reaches the full target"
+      },
+      {
+        "type": "action",
+        "description": "Save the contribution"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the goal is marked as completed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a completion date is shown for the goal"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC018",
+    "title": "Open all transactions from dashboard",
+    "description": "An authenticated user can navigate from the dashboard to the full transactions view.",
+    "category": "Dashboard overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to view all transactions"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the transactions page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC019",
+    "title": "Delete a transaction",
+    "description": "An authenticated user can delete a transaction after confirming the browser prompt and see it removed from the list.",
+    "category": "Transactions management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/transactions"
+      },
+      {
+        "type": "action",
+        "description": "Choose a transaction for deletion"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the browser prompt"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the transaction is removed from the list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC020",
+    "title": "Open all accounts from dashboard",
+    "description": "An authenticated user can navigate from the dashboard to the accounts view.",
+    "category": "Dashboard overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to view all accounts"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the accounts page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC021",
+    "title": "Review analytics for a selected period",
+    "description": "A user can switch the analytics period and see the summary statistics recompute for the chosen range.",
+    "category": "Analytics and charts",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/analytics"
+      },
+      {
+        "type": "action",
+        "description": "Choose a different analytics period"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the income, expense, and balance summaries are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the analytics values update for the selected period"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC022",
+    "title": "Invite a family member",
+    "description": "A family owner can invite a new member and see the member appear in the family list.",
+    "category": "family member invitation/removal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/family"
+      },
+      {
+        "type": "action",
+        "description": "Open the add member form"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the new member details with valid values"
+      },
+      {
+        "type": "action",
+        "description": "Save the new member"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new family member appears in the member list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC023",
+    "title": "Navigate from landing page to login",
+    "description": "A public visitor can explore the landing page and reach the login page from the main navigation.",
+    "category": "Landing page navigation",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the main navigation section"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to log in"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the login page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC024",
+    "title": "Edit an account",
+    "description": "An authenticated user can rename an account or change its opening balance and see the updated card.",
+    "category": "Accounts management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/accounts"
+      },
+      {
+        "type": "action",
+        "description": "Open an existing account for editing"
+      },
+      {
+        "type": "action",
+        "description": "Change the account details"
+      },
+      {
+        "type": "action",
+        "description": "Save the changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated account card is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC025",
+    "title": "Create a new savings goal",
+    "description": "A user can create a savings goal with a name and target amount and then see it appear as a new goal card.",
+    "category": "Savings goals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/goals"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to add a new goal"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the goal name with a valid unique name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the target amount field with a valid positive amount"
+      },
+      {
+        "type": "action",
+        "description": "Save the goal"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new goal card is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the goal summary reflects the newly created goal"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC026",
+    "title": "Switch the theme from settings and keep it after refresh",
+    "description": "This verifies that an authenticated user can change the app theme in settings, see the interface update immediately, and keep the selected theme after refreshing the page.",
+    "category": "Theme switching",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Click the settings link in the authenticated app navigation"
+      },
+      {
+        "type": "action",
+        "description": "Choose the dark theme option"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the interface restyles to the dark theme"
+      },
+      {
+        "type": "action",
+        "description": "Refresh the page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dark theme remains selected"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC027",
+    "title": "Open all goals from dashboard",
+    "description": "An authenticated user can navigate from the dashboard to the goals view.",
+    "category": "Dashboard overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to view all goals"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the goals page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC028",
+    "title": "Navigate from landing page to registration",
+    "description": "A public visitor can explore the landing page and reach the registration page from the main navigation.",
+    "category": "Landing page navigation",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the main navigation section"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to sign up"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the registration page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC029",
+    "title": "Change the language to English from settings and keep it after refresh",
+    "description": "This verifies that an authenticated user can switch the interface language in settings, see labels update immediately, and keep the selected language after refreshing the page.",
+    "category": "Language switching",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Click the settings link in the authenticated app navigation"
+      },
+      {
+        "type": "action",
+        "description": "Choose the English language option"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the interface labels update to English"
+      },
+      {
+        "type": "action",
+        "description": "Refresh the page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the English language remains selected"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC030",
+    "title": "Inspect monthly cash flow detail",
+    "description": "An authenticated user can view month-by-month net balance detail from the dashboard chart.",
+    "category": "Dashboard overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app"
+      },
+      {
+        "type": "action",
+        "description": "Hover over the cash-flow chart"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify month-by-month net balance detail is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC031",
+    "title": "Switch theme and language",
+    "description": "An authenticated user can change theme and language settings and see the preferences applied in the app.",
+    "category": "theme switching",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/settings"
+      },
+      {
+        "type": "action",
+        "description": "Change the theme setting"
+      },
+      {
+        "type": "action",
+        "description": "Change the language setting"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected theme is applied"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected language is applied"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC032",
+    "title": "Filter transactions and reset the view",
+    "description": "An authenticated user can narrow the transaction list with filters and then return to the unfiltered view.",
+    "category": "Transactions management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/transactions"
+      },
+      {
+        "type": "action",
+        "description": "Enter search text into the search field"
+      },
+      {
+        "type": "action",
+        "description": "Select a transaction type filter"
+      },
+      {
+        "type": "action",
+        "description": "Select an account filter"
+      },
+      {
+        "type": "action",
+        "description": "Select a category filter"
+      },
+      {
+        "type": "action",
+        "description": "Reset the active filters"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the full transaction list is displayed again"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the summary totals return to the unfiltered state"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC033",
+    "title": "Switch the theme from the top bar on an authenticated page",
+    "description": "This verifies that an authenticated user can toggle the theme from the top bar on any app page and see the interface update immediately.",
+    "category": "Theme switching",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Click the dashboard link in the authenticated app navigation"
+      },
+      {
+        "type": "action",
+        "description": "Use the theme toggle in the top bar"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the interface restyles after the theme change"
+      },
+      {
+        "type": "action",
+        "description": "Use the theme toggle in the top bar again"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the interface returns to the previous theme"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC034",
+    "title": "Use the maximum contribution shortcut",
+    "description": "A user can use the maximum allowed contribution shortcut and apply the full available amount to a goal.",
+    "category": "Savings goals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/goals"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to fund a goal"
+      },
+      {
+        "type": "action",
+        "description": "Select an active account"
+      },
+      {
+        "type": "action",
+        "description": "Use the add-maximum quick action"
+      },
+      {
+        "type": "action",
+        "description": "Save the contribution"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the goal progress increases by the maximum allowed amount"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the funding action completes successfully"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC035",
+    "title": "Open analytics views",
+    "description": "An authenticated user can review analytics and change the period and category views.",
+    "category": "analytics period/category views",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/analytics"
+      },
+      {
+        "type": "action",
+        "description": "Change the analytics period"
+      },
+      {
+        "type": "action",
+        "description": "Review the category breakdown view"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the analytics summary is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify category and monthly trend charts are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC036",
+    "title": "Archive an account",
+    "description": "An authenticated user can archive an active account after confirming the prompt and see it move to the archived section.",
+    "category": "Accounts management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/accounts"
+      },
+      {
+        "type": "action",
+        "description": "Archive an active account"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the browser prompt"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the account moves to the archived section"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC037",
+    "title": "Restore an archived account",
+    "description": "An authenticated user can restore an archived account and see it return to the active list.",
+    "category": "Accounts management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/accounts"
+      },
+      {
+        "type": "action",
+        "description": "Restore an archived account"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the account returns to the active accounts list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC038",
+    "title": "Remove a family member",
+    "description": "An owner can confirm removal of a family member and see the member disappear from the family list.",
+    "category": "Family members",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/family"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to remove a family member"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the browser prompt"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the member card is no longer displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the family member list is updated"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC039",
+    "title": "Delete a goal and remove its contributions",
+    "description": "A user can delete a goal after confirming the browser prompt and see the goal disappear with its contributions removed.",
+    "category": "Savings goals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/goals"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to delete a goal"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the browser prompt"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the goal card is no longer displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the deleted goal is removed from the goals list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC040",
+    "title": "Open the public landing page",
+    "description": "A public visitor can reach the marketing landing page and navigate toward sign in or registration.",
+    "category": "Landing page navigation into login/register/app",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to sign in"
+      },
+      {
+        "type": "action",
+        "description": "Navigate back to the landing page"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to register"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the sign in page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the registration page is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC041",
+    "title": "Switch analytics between expense and income views",
+    "description": "A user can toggle the analytics breakdown view and see the category chart update accordingly.",
+    "category": "Analytics and charts",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/analytics"
+      },
+      {
+        "type": "action",
+        "description": "Toggle the analytics breakdown to expense view"
+      },
+      {
+        "type": "action",
+        "description": "Toggle the analytics breakdown to income view"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the category breakdown chart is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the chart reflects the selected view"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC042",
+    "title": "Inspect monthly analytics trend",
+    "description": "A user can review the monthly trend chart and see the income and expense values change by month when interacting with the chart.",
+    "category": "Analytics and charts",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/analytics"
+      },
+      {
+        "type": "action",
+        "description": "Interact with a monthly bar group"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the monthly trend chart is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify monthly income and expense values are shown"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC043",
+    "title": "Use landing page section links to jump to content",
+    "description": "A visitor can use the landing page navigation to jump to an on-page section and see the selected content.",
+    "category": "Landing page navigation",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation toggle to reveal the links"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to the features section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the features section is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the page scroll position has moved to the selected section"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC044",
+    "title": "Show confirmation after changing theme in settings",
+    "description": "This verifies that changing the theme from settings gives the user a visible confirmation message.",
+    "category": "Theme switching",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Click the settings link in the authenticated app navigation"
+      },
+      {
+        "type": "action",
+        "description": "Choose the dark theme option"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a confirmation message is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC045",
+    "title": "Show confirmation after changing language in settings",
+    "description": "This verifies that changing the language from settings gives the user a visible confirmation message.",
+    "category": "Language switching",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Click the settings link in the authenticated app navigation"
+      },
+      {
+        "type": "action",
+        "description": "Choose the English language option"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a confirmation message is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC046",
+    "title": "Show analytics empty state",
+    "description": "A user reviewing an empty dataset sees the analytics empty state instead of charts.",
+    "category": "Analytics and charts",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/analytics"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an empty state message is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the analytics charts are not shown"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC047",
+    "title": "Show validation feedback for invalid registration",
+    "description": "A user sees inline validation feedback when registration fields do not meet the required format.",
+    "category": "User registration",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /register"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the full name field with a too-short name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login field with an invalid login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with an invalid email address"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with a too-short password"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password confirmation field with the same too-short password"
+      },
+      {
+        "type": "action",
+        "description": "Submit the registration form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify registration validation errors are visible"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC048",
+    "title": "Show validation when contribution exceeds limits",
+    "description": "A user sees a validation error when trying to contribute more than the remaining target or available balance.",
+    "category": "Savings goals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /app/goals"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to fund a goal"
+      },
+      {
+        "type": "action",
+        "description": "Select an active account"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a contribution amount above the allowed limit"
+      },
+      {
+        "type": "action",
+        "description": "Save the contribution"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a contribution validation error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the goal contribution is not applied"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC049",
+    "title": "Show validation feedback for invalid login",
+    "description": "A user sees an inline error when attempting to sign in with missing or incorrect credentials.",
+    "category": "User login and demo mode",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with an invalid login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with an invalid password"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a login validation error is visible"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC050",
+    "title": "Prevent archiving the last active account",
+    "description": "An authenticated user cannot archive the final active account and sees a guard message instead.",
+    "category": "Accounts management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the identifier field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /app/accounts"
+      },
+      {
+        "type": "action",
+        "description": "Archive accounts until only one active account remains"
+      },
+      {
+        "type": "action",
+        "description": "Attempt to archive the last active account"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a guard message is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the last active account remains active"
+      }
+    ],
+    "priority": "Low"
+  }
+]

@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
+import { useLocale } from '../context/LocaleContext'
 import Icon from './Icon'
 
 export default function Modal({ title, onClose, children, wide = false }) {
+  const { t } = useLocale()
+
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
@@ -28,7 +31,7 @@ export default function Modal({ title, onClose, children, wide = false }) {
       <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true">
         <div className="modal-head">
           <h3>{title}</h3>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Закрыть">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('modal.close')}>
             <Icon name="close" />
           </button>
         </div>

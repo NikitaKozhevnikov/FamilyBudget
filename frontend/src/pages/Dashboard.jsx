@@ -1,13 +1,25 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useBudget } from '../context/BudgetContext'
-import { categoryBreakdown, formatDate, formatMoney, formatSigned, getStats, goalPercent } from '../utils/helpers'
+import { useLocale } from '../context/LocaleContext'
+import {
+  categoryBreakdown,
+  formatDate,
+  formatMoney,
+  formatSigned,
+  getStats,
+  goalPercent,
+  monthBuckets,
+  monthLabel
+} from '../utils/helpers'
 import Icon from '../components/Icon'
+import LineChart from '../components/charts/LineChart'
 import catSmall from '../assets/cat-small.png'
 
 export default function Dashboard() {
   const { session } = useAuth()
   const { data } = useBudget()
+  const { t } = useLocale()
   const stats = getStats(data)
   const recent = data.transactions.slice(0, 5)
   const goals = data.goals.slice(0, 3)
@@ -16,23 +28,31 @@ export default function Dashboard() {
   const expenseBreakdown = categoryBreakdown(data.transactions, 2)
   const topExpense = expenseBreakdown.items[0]
 
-  let tip = 'Мяу! Добавьте первую операцию, и я подскажу, куда уходит больше всего денег.'
+  let tip = t('dash.tip_empty')
   if (topExpense) {
-    tip = `Мяу! Больше всего денег ушло на «${topExpense.name}» — ${formatMoney(topExpense.amount)}.`
+    tip = t('dash.tip_top', { name: topExpense.name, amount: formatMoney(topExpense.amount) })
   } else if (stats.income > 0) {
-    tip = 'Мяу! Доходы уже есть, а расходов пока нет. Самое время пополнить цель.'
+    tip = t('dash.tip_income_only')
   }
+
+  const buckets = monthBuckets(data.transactions, 6)
+  const chartPoints = buckets.map((bucket) => ({
+    key: bucket.key,
+    label: monthLabel(bucket.date),
+    value: Math.round((bucket.income - bucket.expense) * 100) / 100
+  }))
+  const hasChart = buckets.some((bucket) => bucket.income > 0 || bucket.expense > 0)
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Здравствуйте, {session.user.user_name.split(' ')[0]}!</h1>
-          <p>Вот как идут дела у семьи «{data.group.group_name}».</p>
+          <h1>{t('dash.greeting', { name: session.user.user_name.split(' ')[0] })}</h1>
+          <p>{t('dash.subtitle', { group: data.group.group_name })}</p>
         </div>
         <Link to="/app/transactions?add=1" className="btn btn-primary">
           <Icon name="plus" size={18} />
-          Добавить операцию
+          {t('tx.add')}
         </Link>
       </div>
 
@@ -42,9 +62,9 @@ export default function Dashboard() {
             <Icon name="wallet" size={22} />
           </span>
           <div>
-            <span className="stat-label">Свободные деньги</span>
+            <span className="stat-label">{t('dash.free')}</span>
             <strong className="stat-value">{formatMoney(stats.free)}</strong>
-            <small className="stat-sub">на активных счетах семьи</small>
+            <small className="stat-sub">{t('dash.free_sub')}</small>
           </div>
         </article>
         <article className="stat-card">
@@ -52,9 +72,9 @@ export default function Dashboard() {
             <Icon name="arrowDown" size={22} />
           </span>
           <div>
-            <span className="stat-label">Доходы</span>
+            <span className="stat-label">{t('common.income')}</span>
             <strong className="stat-value">{formatMoney(stats.income)}</strong>
-            <small className="stat-sub">все поступления семьи</small>
+            <small className="stat-sub">{t('dash.income_sub')}</small>
           </div>
         </article>
         <article className="stat-card">
@@ -62,9 +82,9 @@ export default function Dashboard() {
             <Icon name="arrowUp" size={22} />
           </span>
           <div>
-            <span className="stat-label">Расходы</span>
+            <span className="stat-label">{t('common.expense')}</span>
             <strong className="stat-value">{formatMoney(stats.expense)}</strong>
-            <small className="stat-sub">все траты семьи</small>
+            <small className="stat-sub">{t('dash.expense_sub')}</small>
           </div>
         </article>
         <article className="stat-card">
@@ -72,19 +92,33 @@ export default function Dashboard() {
             <Icon name="target" size={22} />
           </span>
           <div>
-            <span className="stat-label">На цели</span>
+            <span className="stat-label">{t('dash.on_goals')}</span>
             <strong className="stat-value">{formatMoney(stats.saved)}</strong>
-            <small className="stat-sub">накопления на все цели</small>
+            <small className="stat-sub">{t('dash.saved_sub')}</small>
           </div>
         </article>
       </div>
 
+      <section className="card">
+        <div className="card-head">
+          <div>
+            <h2>{t('dash.chart_title')}</h2>
+            <p className="card-sub">{t('dash.chart_sub')}</p>
+          </div>
+        </div>
+        {hasChart ? (
+          <LineChart points={chartPoints} formatValue={formatMoney} readoutLabel={t('an.balance')} />
+        ) : (
+          <p className="muted-text">{t('dash.chart_empty')}</p>
+        )}
+      </section>
+
       <div className="dash-grid">
         <section className="card">
           <div className="card-head">
-            <h2>Последние операции</h2>
+            <h2>{t('dash.recent')}</h2>
             <Link to="/app/transactions" className="link">
-              Все операции
+              {t('dash.all_tx')}
               <Icon name="arrowRight" size={15} />
             </Link>
           </div>
@@ -92,8 +126,8 @@ export default function Dashboard() {
           {recent.length === 0 ? (
             <div className="empty">
               <img src={catSmall} alt="" />
-              <h3>Операций пока нет</h3>
-              <p>Добавьте первый доход или расход, и он появится здесь.</p>
+              <h3>{t('tx.empty_title')}</h3>
+              <p>{t('tx.empty_text')}</p>
             </div>
           ) : (
             <div className="tx-list">
@@ -127,14 +161,14 @@ export default function Dashboard() {
 
           <section className="card">
             <div className="card-head">
-              <h2>Счета семьи</h2>
+              <h2>{t('dash.accounts')}</h2>
               <Link to="/app/accounts" className="link">
-                Все счета
+                {t('dash.all_accounts')}
                 <Icon name="arrowRight" size={15} />
               </Link>
             </div>
             {accounts.length === 0 ? (
-              <p className="muted-text">Активных счетов нет. Добавьте счёт на странице «Счета».</p>
+              <p className="muted-text">{t('dash.accounts_empty')}</p>
             ) : (
               <div className="account-mini-list">
                 {accounts.slice(0, 4).map((account) => (
@@ -155,14 +189,14 @@ export default function Dashboard() {
 
           <section className="card">
             <div className="card-head">
-              <h2>Цели семьи</h2>
+              <h2>{t('dash.goals')}</h2>
               <Link to="/app/goals" className="link">
-                Все цели
+                {t('dash.all_goals')}
                 <Icon name="arrowRight" size={15} />
               </Link>
             </div>
             {goals.length === 0 ? (
-              <p className="muted-text">Целей пока нет. Создайте первую на странице «Цели».</p>
+              <p className="muted-text">{t('dash.goals_empty')}</p>
             ) : (
               <div className="goal-mini-list">
                 {goals.map((goal) => {
@@ -177,7 +211,7 @@ export default function Dashboard() {
                         <i style={{ width: `${percent}%` }} />
                       </div>
                       <small>
-                        {formatMoney(goal.saved)} из {formatMoney(goal.amount)}
+                        {formatMoney(goal.saved)} {t('goal.of', { amount: formatMoney(goal.amount) })}
                       </small>
                     </div>
                   )
