@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import App from './src/App'
 import Modal from './src/components/Modal'
+import { LocaleProvider } from './src/context/LocaleContext'
+import { ThemeProvider } from './src/context/ThemeContext'
+import { setLocale } from './src/i18n'
 import {
   addAccount,
   addMember,
@@ -25,21 +28,31 @@ import {
   initials,
 } from './src/utils/helpers'
 
+function renderWithProviders(ui) {
+  return render(
+    <ThemeProvider>
+      <LocaleProvider>{ui}</LocaleProvider>
+    </ThemeProvider>
+  )
+}
+
 describe('Фронтенд FamilyBudget — UI, роутинг, утилиты и бизнес-логика', () => {
   beforeEach(() => {
+    localStorage.clear()
     resetDemoData()
+    setLocale('ru')
     window.history.pushState({}, '', '/')
   })
 
   test('Главная страница успешно отрисовывается', () => {
-    render(<App />)
+    renderWithProviders(<App />)
     expect(screen.getAllByText(/FamilyBudget/i).length).toBeGreaterThan(0)
     expect(screen.getByText(/Всё нужное для семейного бюджета/i)).toBeInTheDocument()
   })
 
   test('Страница входа /login отображает форму и выводит ошибку при пустой отправке', () => {
     window.history.pushState({}, '', '/login')
-    render(<App />)
+    renderWithProviders(<App />)
     expect(screen.getByRole('heading', { name: 'Вход в личный кабинет' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Войти' }))
@@ -48,7 +61,7 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
 
   test('Кнопка «Войти в демо-режим» на /login авторизует пользователя и открывает /app', () => {
     window.history.pushState({}, '', '/login')
-    render(<App />)
+    renderWithProviders(<App />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Войти в демо-режим' }))
     expect(window.location.pathname).toBe('/app')
@@ -57,7 +70,7 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
 
   test('Страница регистрации /register проверяет совпадение паролей', () => {
     window.history.pushState({}, '', '/register')
-    render(<App />)
+    renderWithProviders(<App />)
     expect(screen.getByRole('heading', { name: 'Создание аккаунта' })).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Пароль'), { target: { value: '123456' } })
@@ -69,13 +82,13 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
 
   test('Защищённый маршрут /app перенаправляет неавторизованного пользователя на главную', () => {
     window.history.pushState({}, '', '/app')
-    render(<App />)
+    renderWithProviders(<App />)
     expect(window.location.pathname).toBe('/')
   })
 
   test('Компонент Modal отрисовывает заголовок и закрывается по кнопке', () => {
     let closed = false
-    render(
+    renderWithProviders(
       <Modal title="Новый счёт" onClose={() => { closed = true }}>
         <p>Содержимое окна</p>
       </Modal>
@@ -97,7 +110,7 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
     const txs = [
       { type_id: 2, category_id: 1, category_name: 'Продукты', color: '#5c9a2f', amount: 3000 },
       { type_id: 2, category_id: 1, category_name: 'Продукты', color: '#5c9a2f', amount: 1000 },
-      { type_id: 2, category_id: 3, category_name: 'Транспорт', color: '#3b82c4', amount: 1000 },
+      { type_id:2, category_id: 3, category_name: 'Транспорт', color: '#3b82c4', amount: 1000 },
       { type_id: 1, category_id: 9, category_name: 'Зарплата', color: '#7a8b3a', amount: 50000 },
     ]
     const result = categoryBreakdown(txs, 2)
@@ -212,8 +225,7 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
 
     logout()
     const memberSession = login('maria', '123456')
-    expect(() =>
-      addMember(memberSession.group.group_id, {
+    expect(() => addMember(memberSession.group.group_id, {
         user_name: 'Гость',
         email: 'guest@family.ru',
       })
