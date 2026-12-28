@@ -25,7 +25,7 @@ export default function Goals() {
     return dates[dates.length - 1] || todayISO()
   }
 
-  function handleDelete(goal) {
+  async function handleDelete(goal) {
     const text =
       Number(goal.saved) > 0
         ? t('goal.delete_confirm_with', {
@@ -36,13 +36,17 @@ export default function Goals() {
     if (!window.confirm(text)) {
       return
     }
-    deleteGoal(goal.goal_id)
-    reload()
-    notify(
-      Number(goal.saved) > 0
-        ? t('goal.deleted_returned', { amount: formatMoney(goal.saved) })
-        : t('goal.deleted')
-    )
+    try {
+      await deleteGoal(goal.goal_id)
+      await reload()
+      notify(
+        Number(goal.saved) > 0
+          ? t('goal.deleted_returned', { amount: formatMoney(goal.saved) })
+          : t('goal.deleted')
+      )
+    } catch (err) {
+      notify(err.message)
+    }
   }
 
   return (
@@ -187,17 +191,17 @@ function AddGoalModal({ groupId, onClose }) {
   const [deadline, setDeadline] = useState('')
   const [error, setError] = useState('')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     try {
-      addGoal(groupId, session.user.user_id, {
+      await addGoal(groupId, session.user.user_id, {
         goal_name: name,
         goal_comment: comment,
         planned_date_of_finish: deadline,
         amount: Number(String(amount).replace(',', '.'))
       })
-      reload()
+      await reload()
       notify(t('goal.added'))
       onClose()
     } catch (err) {
@@ -287,13 +291,13 @@ function ContributeModal({ goal, onClose }) {
   const available = selected ? Math.max(0, Number(selected.balance)) : 0
   const maxNow = Math.round(Math.min(left, available) * 100) / 100
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     try {
       const value = Number(String(amount).replace(',', '.'))
-      contributeToGoal(goal.goal_id, Number(accountId), value)
-      reload()
+      await contributeToGoal(goal.goal_id, Number(accountId), value)
+      await  reload()
       notify(Number(goal.saved) + value >= Number(goal.amount) ? t('goal.hooray') : t('goal.funded'))
       onClose()
     } catch (err) {

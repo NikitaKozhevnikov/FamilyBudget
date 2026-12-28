@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import App from './src/App'
 import Modal from './src/components/Modal'
@@ -27,6 +27,7 @@ import {
   goalPercent,
   initials,
 } from './src/utils/helpers'
+import { createFakeFetch } from './test/fakeApi'
 
 function renderWithProviders(ui) {
   return render(
@@ -42,48 +43,53 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
     resetDemoData()
     setLocale('ru')
     window.history.pushState({}, '', '/')
+    vi.stubGlobal('fetch', createFakeFetch())
   })
 
-  test('Главная страница успешно отрисовывается', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  test('Главная страница успешно отрисовывается', async () => {
     renderWithProviders(<App />)
-    expect(screen.getAllByText(/FamilyBudget/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Всё нужное для семейного бюджета/i)).toBeInTheDocument()
+    expect((await screen.findAllByText(/FamilyBudget/i)).length).toBeGreaterThan(0)
+    expect(await screen.findByText(/Всё нужное для семейного бюджета/i)).toBeInTheDocument()
   })
 
-  test('Страница входа /login отображает форму и выводит ошибку при пустой отправке', () => {
+  test('Страница входа /login отображает форму и выводит ошибку при пустой отправке', async () => {
     window.history.pushState({}, '', '/login')
     renderWithProviders(<App />)
-    expect(screen.getByRole('heading', { name: 'Вход в личный кабинет' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Вход в личный кабинет' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Войти' }))
-    expect(screen.getByText('Введите логин и пароль')).toBeInTheDocument()
+    expect(await screen.findByText('Введите логин и пароль')).toBeInTheDocument()
   })
 
-  test('Кнопка «Войти в демо-режим» на /login авторизует пользователя и открывает /app', () => {
+  test('Кнопка «Войти в демо-режим» на /login авторизует пользователя и открывает /app', async () => {
     window.history.pushState({}, '', '/login')
     renderWithProviders(<App />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Войти в демо-режим' }))
-    expect(window.location.pathname).toBe('/app')
-    expect(screen.getByRole('heading', { name: /Здравствуйте, Алексей!/i })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Войти в демо-режим' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/app'))
+    expect(await screen.findByRole('heading', { name: /Здравствуйте, Алексей!/i })).toBeInTheDocument()
   })
 
-  test('Страница регистрации /register проверяет совпадение паролей', () => {
+  test('Страница регистрации /register проверяет совпадение паролей', async () => {
     window.history.pushState({}, '', '/register')
     renderWithProviders(<App />)
-    expect(screen.getByRole('heading', { name: 'Создание аккаунта' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Создание аккаунта' })).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Пароль'), { target: { value: '123456' } })
     fireEvent.change(screen.getByLabelText('Повторите пароль'), { target: { value: '654321' } })
     fireEvent.click(screen.getByRole('button', { name: 'Зарегистрироваться' }))
 
-    expect(screen.getByText('Пароли не совпадают')).toBeInTheDocument()
+    expect(await screen.findByText('Пароли не совпадают')).toBeInTheDocument()
   })
 
-  test('Защищённый маршрут /app перенаправляет неавторизованного пользователя на главную', () => {
+  test('Защищённый маршрут /app перенаправляет неавторизованного пользователя на главную', async () => {
     window.history.pushState({}, '', '/app')
     renderWithProviders(<App />)
-    expect(window.location.pathname).toBe('/')
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
   })
 
   test('Компонент Modal отрисовывает заголовок и закрывается по кнопке', () => {
@@ -120,26 +126,26 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
     expect(result.items[0].percent).toBe(80)
   })
 
-  test('Утилита getStats правильно рассчитывает доходы, расходы, накопления и свободные деньги', () => {
-    const session = login('demo', '123456')
-    const data = getBudgetData(session.group.group_id)
+  test('Утилита getStats правильно рассчитывает доходы, расходы, накопления и свободные деньги', async () => {
+    const session = await login('demo', '123456')
+    const data = await getBudgetData(session.group.group_id)
     const stats = getStats(data)
     expect(stats.income).toBeGreaterThan(0)
     expect(stats.expense).toBeGreaterThan(0)
     expect(stats.saved).toBe(94000)
   })
 
-  test('Демо-вход создаёт сессию, а выход очищает её', () => {
-    const session = login('demo', '123456')
+  test('Демо-вход создаёт сессию, а выход очищает её', async () => {
+    const session = await login('demo', '123456')
     expect(session.user.login).toBe('demo')
-    expect(getSession()).not.toBeNull()
+    expect(await getSession()).not.toBeNull()
 
     logout()
-    expect(getSession()).toBeNull()
+    expect(await getSession()).toBeNull()
   })
 
-  test('Регистрация нового пользователя создаёт семью и базовый счёт «Основная карта»', () => {
-    const session = register({
+  test('Регистрация нового пользователя создаёт семью и базовый счёт «Основная карта»', async () => {
+    const session = await register({
       user_name: 'Дарья Тестова',
       login: 'daria_test',
       email: 'daria@test.ru',
@@ -147,39 +153,39 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
     })
     expect(session.group.group_name).toBe('Семья Тестова')
 
-    const data = getBudgetData(session.group.group_id)
+    const data = await getBudgetData(session.group.group_id)
     expect(data.accounts).toHaveLength(1)
     expect(data.accounts[0].account_name).toBe('Основная карта')
   })
 
-  test('Запрет архивации единственного активного счёта', () => {
-    const session = register({
+  test('Запрет архивации единственного активного счёта', async () => {
+    const session = await register({
       user_name: 'Иван Иванов',
       login: 'ivan_test',
       email: 'ivan@test.ru',
       password: 'password123',
     })
-    const data = getBudgetData(session.group.group_id)
+    const data = await getBudgetData(session.group.group_id)
     const soleAccountId = data.accounts[0].account_id
 
-    expect(() => setAccountArchived(soleAccountId, true)).toThrow(
+    await expect(setAccountArchived(soleAccountId, true)).rejects.toThrow(
       'Нельзя архивировать единственный активный счёт'
     )
   })
 
-  test('Добавление дохода и расхода корректно пересчитывает остаток счёта', () => {
-    const session = register({
+  test('Добавление дохода и расхода корректно пересчитывает остаток счёта', async () => {
+    const session = await register({
       user_name: 'Ольга Смирнова',
       login: 'olga_test',
       email: 'olga@test.ru',
       password: 'password123',
     })
     const groupId = session.group.group_id
-    addAccount(groupId, { account_name: 'Копилка', initial_balance: 1000 })
+    await addAccount(groupId, { account_name: 'Копилка', initial_balance: 1000 })
 
-    const account = getBudgetData(groupId).accounts.find((a) => a.account_name === 'Копилка')
+    const account = (await getBudgetData(groupId)).accounts.find((a) => a.account_name === 'Копилка')
 
-    addTransaction(groupId, session.user.user_id, {
+    await addTransaction(groupId, session.user.user_id, {
       type_id: 1,
       amount: 5000,
       category_id: 9,
@@ -187,7 +193,7 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
       transaction_date: '2026-12-27',
     })
 
-    addTransaction(groupId, session.user.user_id, {
+    await addTransaction(groupId, session.user.user_id, {
       type_id: 2,
       amount: 1200,
       category_id: 1,
@@ -195,19 +201,19 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
       transaction_date: '2026-12-27',
     })
 
-    const updated = getBudgetData(groupId).accounts.find((a) => a.account_id === account.account_id)
+    const updated = (await getBudgetData(groupId)).accounts.find((a) => a.account_id === account.account_id)
     expect(updated.balance).toBe(4800)
   })
 
-  test('Пополнение цели уменьшает баланс счёта и увеличивает накопления цели', () => {
-    const session = login('demo', '123456')
-    const before = getBudgetData(session.group.group_id)
+  test('Пополнение цели уменьшает баланс счёта и увеличивает накопления цели', async () => {
+    const session = await login('demo', '123456')
+    const before = await getBudgetData(session.group.group_id)
     const goal = before.goals[0]
     const account = before.accounts[0]
 
-    contributeToGoal(goal.goal_id, account.account_id, 5000)
+    await contributeToGoal(goal.goal_id, account.account_id, 5000)
 
-    const after = getBudgetData(session.group.group_id)
+    const after = await getBudgetData(session.group.group_id)
     const updatedGoal = after.goals.find((g) => g.goal_id === goal.goal_id)
     const updatedAccount = after.accounts.find((a) => a.account_id === account.account_id)
 
@@ -215,27 +221,26 @@ describe('Фронтенд FamilyBudget — UI, роутинг, утилиты �
     expect(updatedAccount.balance).toBe(account.balance - 5000)
   })
 
-  test('Владелец семьи может добавить нового участника, а обычный участник — нет', () => {
-    const ownerSession = login('demo', '123456')
-    const added = addMember(ownerSession.group.group_id, {
+  test('Владелец семьи может добавить нового участника, а обычный участник — нет', async () => {
+    const ownerSession = await login('demo', '123456')
+    const added = await addMember(ownerSession.group.group_id, {
       user_name: 'Сергей Соколов',
       email: 'sergey@family.ru',
     })
     expect(added.user.user_name).toBe('Сергей Соколов')
 
     logout()
-    const memberSession = login('maria', '123456')
-    expect(() => addMember(memberSession.group.group_id, {
-        user_name: 'Гость',
-        email: 'guest@family.ru',
-      })
-    ).toThrow('Добавлять участников может только владелец семьи')
+    const memberSession = await login('maria', '123456')
+    await expect(addMember(memberSession.group.group_id, {
+      user_name: 'Гость',
+      email: 'guest@family.ru',
+    })).rejects.toThrow('Добавлять участников может только владелец семьи')
   })
 
-  test('Владелец семьи не может удалить самого себя', () => {
-    const ownerSession = login('demo', '123456')
-    expect(() =>
+  test('Владелец семьи не может удалить самого себя', async () => {
+    const ownerSession = await login('demo', '123456')
+    await expect(
       removeMember(ownerSession.group.group_id, ownerSession.user.user_id)
-    ).toThrow('Нельзя удалить самого себя')
+    ).rejects.toThrow('Нельзя удалить самого себя')
   })
 })

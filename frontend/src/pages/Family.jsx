@@ -15,7 +15,7 @@ export default function Family() {
   const stats = getStats(data)
   const isOwner = Boolean(session.member.is_owner)
 
-  function handleRemove(member) {
+  async function handleRemove(member) {
     const ok = window.confirm(
       t('fam.remove_confirm', { name: member.user_name, group: data.group.group_name })
     )
@@ -23,8 +23,8 @@ export default function Family() {
       return
     }
     try {
-      removeMember(data.group.group_id, member.user_id)
-      reload()
+      await removeMember(data.group.group_id, member.user_id)
+      await reload()
       notify(t('fam.removed'))
     } catch (err) {
       notify(err.message)
@@ -129,15 +129,15 @@ function AddMemberModal({ onClose }) {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     try {
-      const result = addMember(data.group.group_id, {
+      const result = await addMember(data.group.group_id, {
         user_name: name,
         email
       })
-      reload()
+      await reload()
       notify(t('fam.added_toast', { login: result.user.login, password: result.password }))
       onClose()
     } catch (err) {

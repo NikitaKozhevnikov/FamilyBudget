@@ -17,23 +17,23 @@ export default function Login() {
     return <Navigate to="/app" replace />
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     setInfo('')
     try {
-      signIn(form.identifier, form.password)
+      await signIn(form.identifier, form.password)
       navigate('/app')
     } catch (err) {
       setError(err.message)
     }
   }
 
-  function handleDemo() {
+  async function handleDemo() {
     setError('')
     setInfo('')
     try {
-      signIn('demo', '123456')
+      await signIn('demo', '123456')
       navigate('/app')
     } catch (err) {
       setError(err.message)

@@ -26,7 +26,7 @@ export default function Register() {
     setForm({ ...form, [field]: value })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     if (form.password !== form.repeat) {
@@ -34,7 +34,7 @@ export default function Register() {
       return
     }
     try {
-      signUp({
+      await signUp({
         user_name: form.user_name,
         login: form.login,
         email: form.email,

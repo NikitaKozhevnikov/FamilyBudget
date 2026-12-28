@@ -1,19 +1,28 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import * as api from '../api/db'
+import { useLocale } from './LocaleContext'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() => api.getSession())
+  const { t } = useLocale()
+  const [session, setSession] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  function signIn(identifier, password) {
-    const next = api.login(identifier, password)
+  useEffect(() => {
+    api.getSession()
+      .then((data) => setSession(data))
+      .finally(() => setLoading(false))
+  }, [])
+
+  async function signIn(identifier, password) {
+    const next = await api.login(identifier, password)
     setSession(next)
     return next
   }
 
-  function signUp(form) {
-    const next = api.register(form)
+  async function signUp(form) {
+    const next = await api.register(form)
     setSession(next)
     return next
   }
@@ -23,8 +32,13 @@ export function AuthProvider({ children }) {
     setSession(null)
   }
 
-  function refresh() {
-    setSession(api.getSession())
+  async function refresh() {
+    const next = await api.getSession()
+    setSession(next)
+  }
+
+  if (loading) {
+    return <div className="loading">{t('common.loading')}</div>
   }
 
   return (

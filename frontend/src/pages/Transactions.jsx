@@ -66,16 +66,20 @@ export default function Transactions() {
     setCategoryFilter('all')
   }
 
-  function handleDelete(item) {
+  async function handleDelete(item) {
     const ok = window.confirm(
       t('tx.delete_confirm', { name: item.category_name, amount: formatMoney(item.amount) })
     )
     if (!ok) {
       return
     }
-    deleteTransaction(item.transaction_id)
-    reload()
-    notify(t('tx.deleted'))
+    try {
+      await deleteTransaction(item.transaction_id)
+      await reload()
+      notify(t('tx.deleted'))
+    } catch (err) {
+      notify(err.message)
+    }
   }
 
   return (
@@ -246,7 +250,6 @@ export default function Transactions() {
     </>
   )
 }
-
 function TransactionModal({ modal, data, onClose }) {
   const { session } = useAuth()
   const { reload, notify } = useBudget()
@@ -283,7 +286,7 @@ function TransactionModal({ modal, data, onClose }) {
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     try {
@@ -296,11 +299,11 @@ function TransactionModal({ modal, data, onClose }) {
         transaction_comment: comment
       }
       if (editing) {
-        updateTransaction(editing.transaction_id, payload)
+        await updateTransaction(editing.transaction_id, payload)
       } else {
-        addTransaction(data.group.group_id, session.user.user_id, payload)
+        await addTransaction(data.group.group_id, session.user.user_id, payload)
       }
-      reload()
+      await reload()
       notify(editing ? t('tx.updated') : t('tx.added'))
       onClose()
     } catch (err) {

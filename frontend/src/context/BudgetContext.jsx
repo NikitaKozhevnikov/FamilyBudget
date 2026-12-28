@@ -11,8 +11,17 @@ export function BudgetProvider({ children }) {
   const [toast, setToast] = useState('')
   const timerRef = useRef(null)
 
-  const reload = useCallback(() => {
-    setData(groupId ? getBudgetData(groupId) : null)
+  const reload = useCallback(async () => {
+    if (!groupId) {
+      setData(null)
+      return
+    }
+    try {
+      const next = await getBudgetData(groupId)
+      setData(next)
+    } catch (err) {
+      console.error(err)
+    }
   }, [groupId])
 
   useEffect(() => {

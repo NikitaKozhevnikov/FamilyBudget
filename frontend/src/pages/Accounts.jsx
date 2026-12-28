@@ -16,7 +16,7 @@ export default function Accounts() {
   const archived = data.accounts.filter((account) => account.is_archived)
   const total = active.reduce((sum, account) => sum + Number(account.balance), 0)
 
-  function handleArchive(account) {
+  async function handleArchive(account) {
     const ok = window.confirm(
       t('acc.archive_confirm', {
         name: account.account_name,
@@ -27,18 +27,18 @@ export default function Accounts() {
       return
     }
     try {
-      setAccountArchived(account.account_id, true)
-      reload()
+      await setAccountArchived(account.account_id, true)
+      await reload()
       notify(t('acc.archived'))
     } catch (err) {
       notify(err.message)
     }
   }
 
-  function handleRestore(account) {
+  async function handleRestore(account) {
     try {
-      setAccountArchived(account.account_id, false)
-      reload()
+      await setAccountArchived(account.account_id, false)
+      await reload()
       notify(t('acc.restored'))
     } catch (err) {
       notify(err.message)
@@ -173,7 +173,7 @@ function AccountModal({ groupId, currency, account, onClose }) {
   const [balance, setBalance] = useState(editing ? String(account.initial_balance) : '')
   const [error, setError] = useState('')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     try {
@@ -182,11 +182,11 @@ function AccountModal({ groupId, currency, account, onClose }) {
         initial_balance: Number(String(balance || '0').replace(',', '.'))
       }
       if (editing) {
-        updateAccount(account.account_id, payload)
+        await updateAccount(account.account_id, payload)
       } else {
-        addAccount(groupId, payload)
+        await addAccount(groupId, payload)
       }
-      reload()
+      await reload()
       notify(editing ? t('acc.updated') : t('acc.added'))
       onClose()
     } catch (err) {
