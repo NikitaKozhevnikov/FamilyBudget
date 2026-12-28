@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useBudget } from '../context/BudgetContext'
+import { useLocale } from '../context/LocaleContext'
 import { addGoal, contributeToGoal, deleteGoal } from '../api/db'
 import { formatDate, formatMoney, formatSigned, getStats, goalPercent, todayISO } from '../utils/helpers'
 import Icon from '../components/Icon'
@@ -9,39 +10,55 @@ import catSmall from '../assets/cat-small.png'
 
 export default function Goals() {
   const { data, reload, notify } = useBudget()
+  const { t } = useLocale()
   const [modal, setModal] = useState(null)
   const stats = getStats(data)
   const recentContributions = [...data.contributions]
     .sort((a, b) => (a.time_of_contribution < b.time_of_contribution ? 1 : -1))
     .slice(0, 6)
 
-  function handleDelete(goal) {
+  function lastContributionDate(goalId) {
+    const dates = data.contributions
+      .filter((item) => item.goal_id === goalId)
+      .map((item) => String(item.time_of_contribution).slice(0, 10))
+      .sort()
+    return dates[dates.length - 1] || todayISO()
+  }
+
+  async function handleDelete(goal) {
     const text =
       Number(goal.saved) > 0
-        ? `Удалить цель «${goal.goal_name}»? Накопленные ${formatMoney(goal.saved)} вернутся на счёт, с которого пополняли цель.`
-        : `Удалить цель «${goal.goal_name}»?`
+        ? t('goal.delete_confirm_with', {
+            name: goal.goal_name,
+            amount: formatMoney(goal.saved)
+          })
+        : t('goal.delete_confirm', { name: goal.goal_name })
     if (!window.confirm(text)) {
       return
     }
-    deleteGoal(goal.goal_id)
-    reload()
-    notify(
-      Number(goal.saved) > 0
-        ? `Цель удалена, ${formatMoney(goal.saved)} снова на счетах`
-        : 'Цель удалена'
-    )
+    try {
+      await deleteGoal(goal.goal_id)
+      await reload()
+      notify(
+        Number(goal.saved) > 0
+          ? t('goal.deleted_returned', { amount: formatMoney(goal.saved) })
+          : t('goal.deleted')
+      )
+    } catch (err) {
+      notify(err.message)
+    }
   }
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Цели семьи</h1>
-          <p>Создавайте общие цели и пополняйте их с активных счетов семьи.</p>
+          <h1>{t('goal.title')}</h1>
+          <p>{t('goal.subtitle')}</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setModal({ type: 'add' })}>
           <Icon name="plus" size={18} />
-          Новая цель
+          {t('goal.new')}
         </button>
       </div>
 
@@ -50,11 +67,11 @@ export default function Goals() {
           <Icon name="target" size={24} />
         </span>
         <div className="summary-main">
-          <span>Накоплено на цели</span>
+          <span>{t('goal.saved_label')}</span>
           <strong>{formatMoney(stats.saved)}</strong>
         </div>
         <div className="summary-extra">
-          <span>Свободно на активных счетах</span>
+          <span>{t('goal.free_label')}</span>
           <strong>{formatMoney(stats.free)}</strong>
         </div>
       </div>
@@ -63,8 +80,8 @@ export default function Goals() {
         <section className="card">
           <div className="empty">
             <img src={catSmall} alt="" />
-            <h3>Целей пока нет</h3>
-            <p>Нажмите «Новая цель», укажите название и нужную сумму.</p>
+            <h3>{t('goal.empty_title')}</h3>
+            <p>{t('goal.empty_text')}</p>
           </div>
         </section>
       ) : (
@@ -80,21 +97,29 @@ export default function Goals() {
                     <Icon name="target" size={21} />
                   </span>
                   <span className={done ? 'badge badge-green' : 'badge'}>
-                    {done ? 'Цель достигнута' : `${percent}%`}
+                    {done ? t('goal.done_badge') : `${percent}%`}
                   </span>
                 </div>
                 <h3>{goal.goal_name}</h3>
                 {goal.goal_comment && <p className="goal-comment">{goal.goal_comment}</p>}
                 <div className="goal-amounts">
                   <strong>{formatMoney(goal.saved)}</strong>
-                  <span>из {formatMoney(goal.amount)}</span>
+                  <span>{t('goal.of', { amount: formatMoney(goal.amount) })}</span>
                 </div>
                 <div className="progress">
                   <i style={{ width: `${percent}%` }} />
                 </div>
                 <div className="goal-meta">
-                  {done ? 'Все деньги накоплены' : `Осталось ${formatMoney(left)}`}
-                  {goal.planned_date_of_finish ? ` · до ${formatDate(goal.planned_date_of_finish)}` : ''}
+                  {done ? t('goal.all_saved') : t('goal.left', { amount: formatMoney(left) })}
+                  {done
+                    ? t('goal.finished_on', {
+                        date: formatDate(
+                          goal.actual_date_of_finish || lastContributionDate(goal.goal_id)
+                        )
+                      })
+                    : goal.planned_date_of_finish
+                      ? t('goal.until', { date: formatDate(goal.planned_date_of_finish) })
+                      : ''}
                 </div>
                 <div className="goal-actions">
                   <button
@@ -104,7 +129,7 @@ export default function Goals() {
                     onClick={() => setModal({ type: 'contribute', goal })}
                   >
                     <Icon name="plus" size={15} />
-                    {done ? 'Готово' : 'Пополнить'}
+                    {done ? t('goal.done_btn') : t('goal.contribute')}
                   </button>
                   <button
                     type="button"
@@ -112,7 +137,7 @@ export default function Goals() {
                     onClick={() => handleDelete(goal)}
                   >
                     <Icon name="trash" size={15} />
-                    Удалить
+                    {t('common.delete')}
                   </button>
                 </div>
               </article>
@@ -124,7 +149,7 @@ export default function Goals() {
       {recentContributions.length > 0 && (
         <section className="card">
           <div className="card-head">
-            <h2>Пополнения целей</h2>
+            <h2>{t('goal.contributions')}</h2>
           </div>
           <div className="tx-list">
             {recentContributions.map((item) => (
@@ -159,24 +184,25 @@ export default function Goals() {
 function AddGoalModal({ groupId, onClose }) {
   const { session } = useAuth()
   const { reload, notify } = useBudget()
+  const { t } = useLocale()
   const [name, setName] = useState('')
   const [amount, setAmount] = useState('')
   const [comment, setComment] = useState('')
   const [deadline, setDeadline] = useState('')
   const [error, setError] = useState('')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     try {
-      addGoal(groupId, session.user.user_id, {
+      await addGoal(groupId, session.user.user_id, {
         goal_name: name,
         goal_comment: comment,
         planned_date_of_finish: deadline,
         amount: Number(String(amount).replace(',', '.'))
       })
-      reload()
-      notify('Цель добавлена')
+      await reload()
+      notify(t('goal.added'))
       onClose()
     } catch (err) {
       setError(err.message)
@@ -184,22 +210,22 @@ function AddGoalModal({ groupId, onClose }) {
   }
 
   return (
-    <Modal title="Новая цель" onClose={onClose}>
+    <Modal title={t('goal.modal_new')} onClose={onClose}>
       <form className="form" onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="goal-name">Название цели</label>
+          <label htmlFor="goal-name">{t('goal.name_label')}</label>
           <input
             id="goal-name"
             type="text"
             maxLength="50"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Например, Отпуск на море"
+            placeholder={t('goal.name_ph')}
           />
         </div>
         <div className="form-row">
           <div className="field">
-            <label htmlFor="goal-target">Нужная сумма, ₽</label>
+            <label htmlFor="goal-target">{t('goal.target_label')}</label>
             <input
               id="goal-target"
               type="number"
@@ -212,7 +238,7 @@ function AddGoalModal({ groupId, onClose }) {
             />
           </div>
           <div className="field">
-            <label htmlFor="goal-deadline">Срок сдачи</label>
+            <label htmlFor="goal-deadline">{t('goal.deadline_label')}</label>
             <input
               id="goal-deadline"
               type="date"
@@ -220,27 +246,27 @@ function AddGoalModal({ groupId, onClose }) {
               value={deadline}
               onChange={(event) => setDeadline(event.target.value)}
             />
-            <small className="field-hint">Можно не указывать</small>
+            <small className="field-hint">{t('goal.deadline_hint')}</small>
           </div>
         </div>
         <div className="field">
-          <label htmlFor="goal-comment">Комментарий</label>
+          <label htmlFor="goal-comment">{t('goal.comment_label')}</label>
           <input
             id="goal-comment"
             type="text"
             maxLength="120"
             value={comment}
             onChange={(event) => setComment(event.target.value)}
-            placeholder="Например, поездка в июне"
+            placeholder={t('goal.comment_ph')}
           />
         </div>
         {error && <p className="form-error">{error}</p>}
         <div className="modal-foot">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Отмена
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn-primary">
-            Создать цель
+            {t('goal.create')}
           </button>
         </div>
       </form>
@@ -250,6 +276,7 @@ function AddGoalModal({ groupId, onClose }) {
 
 function ContributeModal({ goal, onClose }) {
   const { data, reload, notify } = useBudget()
+  const { t } = useLocale()
   const accounts = data.accounts.filter((account) => !account.is_archived)
   const [accountId, setAccountId] = useState(() => {
     const withMoney = accounts.find((account) => Number(account.balance) > 0)
@@ -264,14 +291,14 @@ function ContributeModal({ goal, onClose }) {
   const available = selected ? Math.max(0, Number(selected.balance)) : 0
   const maxNow = Math.round(Math.min(left, available) * 100) / 100
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     try {
       const value = Number(String(amount).replace(',', '.'))
-      contributeToGoal(goal.goal_id, Number(accountId), value)
-      reload()
-      notify(Number(goal.saved) + value >= Number(goal.amount) ? 'Ура, цель достигнута!' : 'Цель пополнена')
+      await contributeToGoal(goal.goal_id, Number(accountId), value)
+      await  reload()
+      notify(Number(goal.saved) + value >= Number(goal.amount) ? t('goal.hooray') : t('goal.funded'))
       onClose()
     } catch (err) {
       setError(err.message)
@@ -279,25 +306,28 @@ function ContributeModal({ goal, onClose }) {
   }
 
   return (
-    <Modal title="Пополнить цель" onClose={onClose}>
+    <Modal title={t('goal.modal_contribute')} onClose={onClose}>
       <form className="form" onSubmit={handleSubmit}>
         <div className="contribute-info">
           <strong>{goal.goal_name}</strong>
-          <span>Осталось накопить: {formatMoney(left)}</span>
+          <span>{t('goal.to_collect', { amount: formatMoney(left) })}</span>
           <span>
             {selected
-              ? `На счёте «${selected.account_name}»: ${formatMoney(available)}`
-              : 'Нет активных счетов для пополнения'}
+              ? t('goal.on_account', {
+                  name: selected.account_name,
+                  amount: formatMoney(available)
+                })
+              : t('goal.no_active_accounts')}
           </span>
         </div>
         <div className="field">
-          <label htmlFor="goal-account">С какого счёта</label>
+          <label htmlFor="goal-account">{t('goal.from_account')}</label>
           <select
             id="goal-account"
             value={accountId}
             onChange={(event) => setAccountId(event.target.value)}
           >
-            <option value="">Выберите счёт</option>
+            <option value="">{t('tx.choose_account')}</option>
             {accounts.map((account) => (
               <option key={account.account_id} value={account.account_id}>
                 {account.account_name} — {formatMoney(account.balance)}
@@ -306,7 +336,7 @@ function ContributeModal({ goal, onClose }) {
           </select>
         </div>
         <div className="field">
-          <label htmlFor="goal-contribution">Сумма пополнения, ₽</label>
+          <label htmlFor="goal-contribution">{t('goal.amount_label')}</label>
           <input
             id="goal-contribution"
             type="number"
@@ -315,7 +345,7 @@ function ContributeModal({ goal, onClose }) {
             step="0.01"
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
-            placeholder="Например, 5000"
+            placeholder={t('goal.amount_ph')}
           />
         </div>
         {error && <p className="form-error">{error}</p>}
@@ -326,14 +356,14 @@ function ContributeModal({ goal, onClose }) {
               className="btn btn-outline"
               onClick={() => setAmount(String(maxNow))}
             >
-              Внести {formatMoney(maxNow)}
+              {t('goal.deposit', { amount: formatMoney(maxNow) })}
             </button>
           )}
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Отмена
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn-primary">
-            Пополнить
+            {t('goal.contribute')}
           </button>
         </div>
       </form>

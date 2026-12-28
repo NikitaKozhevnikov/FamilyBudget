@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useBudget } from '../context/BudgetContext'
+import { useLocale } from '../context/LocaleContext'
 import { addAccount, setAccountArchived, updateAccount } from '../api/db'
 import { formatMoney } from '../utils/helpers'
 import Icon from '../components/Icon'
@@ -8,33 +9,37 @@ import catSmall from '../assets/cat-small.png'
 
 export default function Accounts() {
   const { data, reload, notify } = useBudget()
+  const { t } = useLocale()
   const [modal, setModal] = useState(null)
 
   const active = data.accounts.filter((account) => !account.is_archived)
   const archived = data.accounts.filter((account) => account.is_archived)
   const total = active.reduce((sum, account) => sum + Number(account.balance), 0)
 
-  function handleArchive(account) {
+  async function handleArchive(account) {
     const ok = window.confirm(
-      `Убрать счёт «${account.account_name}» в архив? Операции и остаток ${formatMoney(account.balance)} сохранятся, но счёт нельзя будет выбирать в новых операциях.`
+      t('acc.archive_confirm', {
+        name: account.account_name,
+        amount: formatMoney(account.balance)
+      })
     )
     if (!ok) {
       return
     }
     try {
-      setAccountArchived(account.account_id, true)
-      reload()
-      notify('Счёт перенесён в архив')
+      await setAccountArchived(account.account_id, true)
+      await reload()
+      notify(t('acc.archived'))
     } catch (err) {
       notify(err.message)
     }
   }
 
-  function handleRestore(account) {
+  async function handleRestore(account) {
     try {
-      setAccountArchived(account.account_id, false)
-      reload()
-      notify('Счёт снова активен')
+      await setAccountArchived(account.account_id, false)
+      await reload()
+      notify(t('acc.restored'))
     } catch (err) {
       notify(err.message)
     }
@@ -44,12 +49,12 @@ export default function Accounts() {
     <>
       <div className="page-head">
         <div>
-          <h1>Счета семьи</h1>
-          <p>Карты, вклады и наличные, с которых семья тратит и на которые получает деньги.</p>
+          <h1>{t('acc.title')}</h1>
+          <p>{t('acc.subtitle')}</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setModal({ type: 'add' })}>
           <Icon name="plus" size={18} />
-          Новый счёт
+          {t('acc.new')}
         </button>
       </div>
 
@@ -58,11 +63,11 @@ export default function Accounts() {
           <Icon name="wallet" size={24} />
         </span>
         <div className="summary-main">
-          <span>На активных счетах</span>
+          <span>{t('acc.on_active')}</span>
           <strong>{formatMoney(total)}</strong>
         </div>
         <div className="summary-extra">
-          <span>Активных счетов</span>
+          <span>{t('acc.active_count')}</span>
           <strong>{active.length}</strong>
         </div>
       </div>
@@ -71,8 +76,8 @@ export default function Accounts() {
         <section className="card">
           <div className="empty">
             <img src={catSmall} alt="" />
-            <h3>Активных счетов нет</h3>
-            <p>Создайте счёт, чтобы добавлять операции и пополнять цели.</p>
+            <h3>{t('acc.empty_title')}</h3>
+            <p>{t('acc.empty_text')}</p>
           </div>
         </section>
       ) : (
@@ -88,7 +93,7 @@ export default function Accounts() {
               <h3>{account.account_name}</h3>
               <strong className="account-balance">{formatMoney(account.balance)}</strong>
               <span className="account-meta">
-                Начальный остаток: {formatMoney(account.initial_balance)}
+                {t('acc.initial', { amount: formatMoney(account.initial_balance) })}
               </span>
               <div className="goal-actions">
                 <button
@@ -97,14 +102,14 @@ export default function Accounts() {
                   onClick={() => setModal({ type: 'edit', account })}
                 >
                   <Icon name="edit" size={15} />
-                  Изменить
+                  {t('common.edit')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm danger"
                   onClick={() => handleArchive(account)}
                 >
-                  В архив
+                  {t('acc.to_archive')}
                 </button>
               </div>
             </article>
@@ -114,10 +119,8 @@ export default function Accounts() {
 
       {archived.length > 0 && (
         <>
-          <h2 className="sub-heading">Архив</h2>
-          <p className="soft-note">
-            Архивные счета не участвуют в новых операциях, но их остаток и история сохраняются.
-          </p>
+          <h2 className="sub-heading">{t('acc.archive_heading')}</h2>
+          <p className="soft-note">{t('acc.archive_note')}</p>
           <div className="cards-grid">
             {archived.map((account) => (
               <article className="card account-card archived" key={account.account_id}>
@@ -125,12 +128,12 @@ export default function Accounts() {
                   <span className="account-icon archived">
                     <Icon name="wallet" size={22} />
                   </span>
-                  <span className="badge">Архив</span>
+                  <span className="badge">{t('acc.archived_badge')}</span>
                 </div>
                 <h3>{account.account_name}</h3>
                 <strong className="account-balance">{formatMoney(account.balance)}</strong>
                 <span className="account-meta">
-                  Начальный остаток: {formatMoney(account.initial_balance)}
+                  {t('acc.initial', { amount: formatMoney(account.initial_balance) })}
                 </span>
                 <div className="goal-actions">
                   <button
@@ -138,7 +141,7 @@ export default function Accounts() {
                     className="btn btn-outline btn-sm"
                     onClick={() => handleRestore(account)}
                   >
-                    Вернуть в работу
+                    {t('acc.restore')}
                   </button>
                 </div>
               </article>
@@ -164,12 +167,13 @@ export default function Accounts() {
 
 function AccountModal({ groupId, currency, account, onClose }) {
   const { reload, notify } = useBudget()
+  const { t } = useLocale()
   const editing = Boolean(account)
   const [name, setName] = useState(editing ? account.account_name : '')
   const [balance, setBalance] = useState(editing ? String(account.initial_balance) : '')
   const [error, setError] = useState('')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     try {
@@ -178,12 +182,12 @@ function AccountModal({ groupId, currency, account, onClose }) {
         initial_balance: Number(String(balance || '0').replace(',', '.'))
       }
       if (editing) {
-        updateAccount(account.account_id, payload)
+        await updateAccount(account.account_id, payload)
       } else {
-        addAccount(groupId, payload)
+        await addAccount(groupId, payload)
       }
-      reload()
-      notify(editing ? 'Счёт изменён' : 'Счёт добавлен')
+      await reload()
+      notify(editing ? t('acc.updated') : t('acc.added'))
       onClose()
     } catch (err) {
       setError(err.message)
@@ -191,21 +195,21 @@ function AccountModal({ groupId, currency, account, onClose }) {
   }
 
   return (
-    <Modal title={editing ? 'Изменить счёт' : 'Новый счёт'} onClose={onClose}>
+    <Modal title={editing ? t('acc.modal_edit') : t('acc.modal_new')} onClose={onClose}>
       <form className="form" onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="account-name">Название счёта</label>
+          <label htmlFor="account-name">{t('acc.name_label')}</label>
           <input
             id="account-name"
             type="text"
             maxLength="150"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Например, Зарплатная карта"
+            placeholder={t('acc.name_ph')}
           />
         </div>
         <div className="field">
-          <label htmlFor="account-balance">Начальный остаток, ₽</label>
+          <label htmlFor="account-balance">{t('acc.balance_label')}</label>
           <input
             id="account-balance"
             type="number"
@@ -217,16 +221,16 @@ function AccountModal({ groupId, currency, account, onClose }) {
             placeholder="0"
           />
           <small className="field-hint">
-            Сколько денег уже лежит на счёте. Валюта счёта: {currency}.
+            {t('acc.balance_hint', { currency })}
           </small>
         </div>
         {error && <p className="form-error">{error}</p>}
         <div className="modal-foot">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Отмена
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn-primary">
-            {editing ? 'Сохранить' : 'Создать счёт'}
+            {editing ? t('common.save') : t('acc.create')}
           </button>
         </div>
       </form>
